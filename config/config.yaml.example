@@ -1,0 +1,11 @@
+# Http server config
+server:
+  read_timeout: 4s
+  write_timeout: 10s
+  max_header_bytes: 1048576 # 1 MB
+  time_for_graceful_shutdown: 10s # seconds
+
+# Logger config
+logger:
+  level: info  # trace, debug, info, warn, error, panic, fatal
+  format: json # text, json
