@@ -1,0 +1,184 @@
+basePath: /
+definitions:
+  entity.Answer:
+    properties:
+      answer:
+        type: string
+    type: object
+  entity.DataResponse:
+    properties:
+      data: {}
+    type: object
+  entity.Error:
+    properties:
+      code:
+        type: string
+      message:
+        type: string
+    type: object
+  entity.ErrorResponse:
+    properties:
+      error: {}
+    type: object
+  entity.Health:
+    properties:
+      status:
+        type: string
+    type: object
+  entity.Question:
+    properties:
+      question:
+        type: string
+    required:
+    - question
+    type: object
+host: localhost:3500
+info:
+  contact: {}
+  description: |-
+    API service for interacting with LLM.
+    Provides health check and request execution endpoints.
+  title: Lumina Platform API
+  version: "1.0"
+paths:
+  /api/v1/chat:
+    post:
+      consumes:
+      - application/json
+      description: Sends user prompt to LLM service and returns generated response
+        when ready
+      parameters:
+      - description: LLM request payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/entity.Question'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Generated answer
+          schema:
+            allOf:
+            - $ref: '#/definitions/entity.DataResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/entity.Answer'
+              type: object
+        "400":
+          description: Invalid request body
+          schema:
+            allOf:
+            - $ref: '#/definitions/entity.ErrorResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/entity.Error'
+              type: object
+        "401":
+          description: Unauthorized – missing or invalid API key
+          schema:
+            allOf:
+            - $ref: '#/definitions/entity.ErrorResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/entity.Error'
+              type: object
+        "403":
+          description: Forbidden – insufficient permissions
+          schema:
+            allOf:
+            - $ref: '#/definitions/entity.ErrorResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/entity.Error'
+              type: object
+        "500":
+          description: Internal server error
+          schema:
+            allOf:
+            - $ref: '#/definitions/entity.ErrorResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/entity.Error'
+              type: object
+        "502":
+          description: Bad gateway
+          schema:
+            allOf:
+            - $ref: '#/definitions/entity.ErrorResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/entity.Error'
+              type: object
+        "503":
+          description: LLM service unavailable
+          schema:
+            allOf:
+            - $ref: '#/definitions/entity.ErrorResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/entity.Error'
+              type: object
+        "504":
+          description: Gateway timeout
+          schema:
+            allOf:
+            - $ref: '#/definitions/entity.ErrorResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/entity.Error'
+              type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Send request to LLM and get answer
+      tags:
+      - llm
+  /health:
+    get:
+      description: Checks availability of API LLM
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: API status ok
+          schema:
+            $ref: '#/definitions/entity.Health'
+        "500":
+          description: Internal server error
+          schema:
+            allOf:
+            - $ref: '#/definitions/entity.ErrorResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/entity.Error'
+              type: object
+        "503":
+          description: LLM service unavailable
+          schema:
+            allOf:
+            - $ref: '#/definitions/entity.ErrorResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/entity.Error'
+              type: object
+        "504":
+          description: Gateway timeout
+          schema:
+            allOf:
+            - $ref: '#/definitions/entity.ErrorResponse'
+            - properties:
+                error:
+                  $ref: '#/definitions/entity.Error'
+              type: object
+      summary: Check API LLM health
+      tags:
+      - health
+schemes:
+- http
+securityDefinitions:
+  ApiKeyAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
