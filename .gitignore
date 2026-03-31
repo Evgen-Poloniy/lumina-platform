@@ -1,0 +1,10 @@
+.env
+config.yaml
+
+bin64
+bin
+vendor
+local-deps
+
+.git/
+.vscode/
