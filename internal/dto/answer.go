@@ -1,13 +1,13 @@
-package entity
+package dto
 
 // Answer represents LLM generated answer
 // swagger:model Answer
 type Answer struct {
-    Answer string `json:"answer"`
+	Answer string `json:"answer"`
 }
 
 // DataResponse wraps any data in "data" field
 // swagger:model DataResponse
 type DataResponse struct {
-    Data interface{} `json:"data"`
+	Data interface{} `json:"data"`
 }

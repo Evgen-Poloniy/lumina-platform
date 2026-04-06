@@ -1,4 +1,4 @@
-package entity
+package dto
 
 // Error represents an error message
 // swagger:model Error
@@ -10,5 +10,5 @@ type Error struct {
 // ErrorResponse wraps Error in "error" field
 // swagger:model ErrorResponse
 type ErrorResponse struct {
-	Error interface{} `json:"error"`
+	Error Error `json:"error"`
 }
