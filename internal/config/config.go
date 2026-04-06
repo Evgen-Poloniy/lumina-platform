@@ -19,14 +19,24 @@ type ServerConfig struct {
 
 // Logger config from config.yaml
 type LoggerConfig struct {
-	Level  string `yaml:"level" env-default:"info" validate:"oneof=trace debug info warn error panic fatal"`
-	Format string `yaml:"format" env-default:"json" validate:"oneof=text json"`
+	Level  string   `yaml:"level" env-default:"info" validate:"oneof=trace debug info warn error panic fatal"`
+	Format string   `yaml:"format" env-default:"json" validate:"oneof=text json"`
+	Output string   `yaml:"output" env-default:"stdout" validate:"oneof=stdout stderr"`
+	Files  []string `yaml:"files"`
+}
+
+type APIInfo struct {
+	ServiceName string `yaml:"service"`
+	Version     string `yaml:"version"`
+	Description string `yaml:"description"`
+	APIDocsPath string `yaml:"api_docs_path"`
 }
 
 // Config is the structure for save service config
 type Config struct {
 	Logger LoggerConfig `yaml:"logger"`
 	Server ServerConfig `yaml:"server"`
+	Info   APIInfo      `yaml:"info"`
 }
 
 // Load config from config/config.yaml

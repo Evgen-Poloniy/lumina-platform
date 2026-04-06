@@ -9,3 +9,13 @@ server:
 logger:
   level: info  # trace, debug, info, warn, error, panic, fatal
   format: json # text, json
+  output: stdout
+  files:
+    - filepath
+
+# API information
+info:
+  service: Lumina platform
+  version: 1.0.0
+  description: It is service for interact with LLM
+  api_docs_path: /swagger/index.html
