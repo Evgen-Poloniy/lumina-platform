@@ -12,6 +12,6 @@ func NewRouter(router *gin.Engine, handler *Handler, apiKeyHash []byte) {
 		middleware.APIKeyAuth(apiKeyHash),
 	)
 	{
-		v1.GET("/chat", handler.chat)
+		v1.POST("/chat", handler.chat)
 	}
 }
