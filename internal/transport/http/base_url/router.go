@@ -1,6 +1,7 @@
 package baseurl
 
 import (
+	"fmt"
 	"lumina-platform/internal/middleware"
 	"lumina-platform/pkg/logger"
 
@@ -19,16 +20,26 @@ func NewRouter(handler *Handler, logger logger.Logger) *gin.Engine {
 	router.HandleMethodNotAllowed = true
 
 	router.Use(
-		middleware.Logger(logger),
-		middleware.SecureHeaders(),
-		middleware.CORS(),
 		gin.Recovery(),
+		middleware.CORS(),
+		middleware.SecureHeaders(),
+		middleware.Logger(logger),
 		middleware.ErrorHandler(),
 	)
 
 	router.GET("/", handler.info)
 	router.GET("/health", handler.health)
 	router.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+
+	router.NoRoute(func(c *gin.Context) {
+		c.Error(fmt.Errorf("endpoint with URL %s not found", c.Request.URL.Path))
+		c.Abort()
+	})
+
+	router.NoMethod(func(c *gin.Context) {
+		c.Error(fmt.Errorf("method %s for URL %s not allowed", c.Request.Method, c.Request.URL.Path))
+		c.Abort()
+	})
 
 	return router
 }
