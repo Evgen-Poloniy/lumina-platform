@@ -4,13 +4,14 @@ import (
 	"lumina-platform/internal/middleware"
 	"lumina-platform/pkg/logger"
 
-	// _ "lumina-platform/docs"
+	_ "lumina-platform/docs"
 
 	"github.com/gin-gonic/gin"
 	swaggerFiles "github.com/swaggo/files"
 	ginSwagger "github.com/swaggo/gin-swagger"
 )
 
+// NewRouter returns gin Engine for routing endpoints and launch server
 func NewRouter(handler *Handler, logger logger.Logger) *gin.Engine {
 	gin.SetMode(gin.ReleaseMode)
 

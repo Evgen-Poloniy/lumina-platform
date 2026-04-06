@@ -15,7 +15,7 @@ import (
 // @Accept       json
 // @Produce      json
 // @Param        request  body      dto.Question  true  "LLM request payload"
-// @Success      200      {object}  dto.DataResponse{data=dto.Answer} "Generated answer"
+// @Success      200      {object}  dto.DataResponse{data=dto.Answer}   "Generated answer"
 // @Failure      400      {object}  dto.ErrorResponse{error=dto.Error}  "Invalid request body"
 // @Failure      401      {object}  dto.ErrorResponse{error=dto.Error}  "Unauthorized – missing or invalid API key"
 // @Failure      403      {object}  dto.ErrorResponse{error=dto.Error}  "Forbidden – insufficient permissions"
