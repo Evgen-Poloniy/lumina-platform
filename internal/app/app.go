@@ -4,13 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
 	"lumina-platform/internal/config"
 	"lumina-platform/internal/gateway"
-	"lumina-platform/internal/handler"
-	"lumina-platform/internal/logutil"
-	"lumina-platform/internal/server"
+	httpserver "lumina-platform/internal/server/http"
 	"lumina-platform/internal/service"
+	baseurl "lumina-platform/internal/transport/http/base_url"
+	v1 "lumina-platform/internal/transport/http/v1"
+	"lumina-platform/pkg/logger"
 	"net/http"
 	"os"
 	"os/signal"
@@ -37,28 +37,40 @@ import (
 func Run() {
 	apiKey := os.Getenv("API_KEY")
 	if apiKey == "" {
-		log.Fatalln("error when loading env API_KEY")
+		logrus.Fatalln("error when loading env API_KEY")
 	}
 
 	apiKeyHash, err := bcrypt.GenerateFromPassword([]byte(apiKey), bcrypt.DefaultCost)
 	if err != nil {
-		log.Fatalf("error when generation API_KEY hash: %v", err)
+		logrus.Fatalf("error when generation API_KEY hash: %v", err)
 	}
 
 	configPath := os.Getenv("CONFIG_PATH")
 	if configPath == "" {
-		log.Fatalln("error when loading env CONFIG_PATH")
+		logrus.Fatalln("error when loading env CONFIG_PATH")
 	}
 
 	config, err := config.LoadConfig(configPath)
 	if err != nil {
-		log.Fatalf("error when loading config: %v", err)
+		logrus.Fatalf("error when loading config: %v", err)
 	}
 
-	logger := logrus.New()
-	logger.SetOutput(os.Stdout)
-	logutil.SetLevel(logger, &config.Logger)
-	logutil.SetFormatter(logger, &config.Logger)
+	loggerConfig := logger.Config{
+		Level:  config.Logger.Level,
+		Format: config.Logger.Format,
+		Output: config.Logger.Output,
+		Files:  config.Logger.Files,
+	}
+
+	logger, err := logger.NewLogrusLogger(&loggerConfig)
+	if err != nil {
+		logrus.Fatalf("error when loading the logger: %v", err)
+	}
+	defer func() {
+		if err := logger.Close(); err != nil {
+			logger.Errorf("error when closing the logger: %v", err)
+		}
+	}()
 
 	client, err := lumina.NewClient(apiKey)
 	if err != nil {
@@ -70,16 +82,20 @@ func Run() {
 	}
 
 	// Initialize all layers: model, service, handler
-	gateway := gateway.NewGateway(client)
-	service := service.NewLLMService(gateway)
-	handler := handler.NewHandler(service)
+	gateway := gateway.NewGateway(client, logger)
+	service := service.NewLLMService(gateway, logger)
+	baseHandler := baseurl.NewHandler(service, &config.Info)
+	v1Handler := v1.NewHandler(service)
+
+	router := baseurl.NewRouter(baseHandler, logger)
+	v1.NewRouter(router, v1Handler, apiKeyHash)
 
 	// Initialize server
-	server := server.NewServer(&config.Server, handler.InitHandlers(&config.Logger, apiKeyHash))
+	server := httpserver.NewServer(&config.Server, router)
 
 	// Launching server in goroutine
 	go func() {
-		logger.Printf("server is running on %s:%s", config.Server.Host, config.Server.Port)
+		logger.Infof("server is running on %s:%s", config.Server.Host, config.Server.Port)
 		if err := server.Start(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			logger.Errorf("server error: %v", err)
 		}
@@ -99,5 +115,5 @@ func Run() {
 		logger.Fatal(fmt.Sprintf("server forced to shutdown: %v", err))
 	}
 
-	logger.Info("server exited properly")
+	logger.Info("server stop")
 }
