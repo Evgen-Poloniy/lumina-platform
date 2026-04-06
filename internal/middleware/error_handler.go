@@ -26,6 +26,10 @@ func ErrorHandler() gin.HandlerFunc {
 		if luminaError, ok := errors.AsType[*lumina.ErrorResponse](err); ok {
 			statusCode = luminaError.StatusCode
 			code = luminaError.Details.Code
+
+			if luminaError.StatusCode == http.StatusServiceUnavailable {
+				err = errors.New("cannot reach external service: no connection could be made because the target machine actively refused it")
+			}
 		} else if appError, ok := errors.AsType[*errs.AppError](err); ok {
 			statusCode = appError.StatusCode
 			code = appError.Code
@@ -38,9 +42,16 @@ func ErrorHandler() gin.HandlerFunc {
 		} else if errors.Is(err, errs.ErrInvalidAPIKey) {
 			statusCode = http.StatusUnauthorized
 			code = "INVALID_API_KEY"
+		} else if c.Writer.Status() == http.StatusNotFound {
+			statusCode = http.StatusNotFound
+			code = "NOT_FOUND"
+		} else if c.Writer.Status() == http.StatusMethodNotAllowed {
+			statusCode = http.StatusMethodNotAllowed
+			code = "METHOD_NOT_ALLOWED"
 		} else {
 			statusCode = http.StatusInternalServerError
 			code = "UNKNOWN_ERROR"
+			c.Error(errors.New("unknown error"))
 		}
 
 		c.Set("status_code", statusCode)
