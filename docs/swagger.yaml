@@ -1,31 +1,32 @@
 basePath: /
 definitions:
-  entity.Answer:
+  dto.Answer:
     properties:
       answer:
         type: string
     type: object
-  entity.DataResponse:
+  dto.DataResponse:
     properties:
       data: {}
     type: object
-  entity.Error:
+  dto.Error:
     properties:
       code:
         type: string
       message:
         type: string
     type: object
-  entity.ErrorResponse:
+  dto.ErrorResponse:
     properties:
-      error: {}
+      error:
+        $ref: '#/definitions/dto.Error'
     type: object
-  entity.Health:
+  dto.Health:
     properties:
       status:
         type: string
     type: object
-  entity.Question:
+  dto.Question:
     properties:
       question:
         type: string
@@ -41,6 +42,19 @@ info:
   title: Lumina Platform API
   version: "1.0"
 paths:
+  /:
+    get:
+      description: Get information about service
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: API status ok
+          schema:
+            $ref: '#/definitions/dto.Health'
+      summary: Information
+      tags:
+      - info
   /api/v1/chat:
     post:
       consumes:
@@ -53,7 +67,7 @@ paths:
         name: request
         required: true
         schema:
-          $ref: '#/definitions/entity.Question'
+          $ref: '#/definitions/dto.Question'
       produces:
       - application/json
       responses:
@@ -61,73 +75,73 @@ paths:
           description: Generated answer
           schema:
             allOf:
-            - $ref: '#/definitions/entity.DataResponse'
+            - $ref: '#/definitions/dto.DataResponse'
             - properties:
                 data:
-                  $ref: '#/definitions/entity.Answer'
+                  $ref: '#/definitions/dto.Answer'
               type: object
         "400":
           description: Invalid request body
           schema:
             allOf:
-            - $ref: '#/definitions/entity.ErrorResponse'
+            - $ref: '#/definitions/dto.ErrorResponse'
             - properties:
                 error:
-                  $ref: '#/definitions/entity.Error'
+                  $ref: '#/definitions/dto.Error'
               type: object
         "401":
           description: Unauthorized – missing or invalid API key
           schema:
             allOf:
-            - $ref: '#/definitions/entity.ErrorResponse'
+            - $ref: '#/definitions/dto.ErrorResponse'
             - properties:
                 error:
-                  $ref: '#/definitions/entity.Error'
+                  $ref: '#/definitions/dto.Error'
               type: object
         "403":
           description: Forbidden – insufficient permissions
           schema:
             allOf:
-            - $ref: '#/definitions/entity.ErrorResponse'
+            - $ref: '#/definitions/dto.ErrorResponse'
             - properties:
                 error:
-                  $ref: '#/definitions/entity.Error'
+                  $ref: '#/definitions/dto.Error'
               type: object
         "500":
           description: Internal server error
           schema:
             allOf:
-            - $ref: '#/definitions/entity.ErrorResponse'
+            - $ref: '#/definitions/dto.ErrorResponse'
             - properties:
                 error:
-                  $ref: '#/definitions/entity.Error'
+                  $ref: '#/definitions/dto.Error'
               type: object
         "502":
           description: Bad gateway
           schema:
             allOf:
-            - $ref: '#/definitions/entity.ErrorResponse'
+            - $ref: '#/definitions/dto.ErrorResponse'
             - properties:
                 error:
-                  $ref: '#/definitions/entity.Error'
+                  $ref: '#/definitions/dto.Error'
               type: object
         "503":
           description: LLM service unavailable
           schema:
             allOf:
-            - $ref: '#/definitions/entity.ErrorResponse'
+            - $ref: '#/definitions/dto.ErrorResponse'
             - properties:
                 error:
-                  $ref: '#/definitions/entity.Error'
+                  $ref: '#/definitions/dto.Error'
               type: object
         "504":
           description: Gateway timeout
           schema:
             allOf:
-            - $ref: '#/definitions/entity.ErrorResponse'
+            - $ref: '#/definitions/dto.ErrorResponse'
             - properties:
                 error:
-                  $ref: '#/definitions/entity.Error'
+                  $ref: '#/definitions/dto.Error'
               type: object
       security:
       - ApiKeyAuth: []
@@ -143,33 +157,33 @@ paths:
         "200":
           description: API status ok
           schema:
-            $ref: '#/definitions/entity.Health'
+            $ref: '#/definitions/dto.Health'
         "500":
           description: Internal server error
           schema:
             allOf:
-            - $ref: '#/definitions/entity.ErrorResponse'
+            - $ref: '#/definitions/dto.ErrorResponse'
             - properties:
                 error:
-                  $ref: '#/definitions/entity.Error'
+                  $ref: '#/definitions/dto.Error'
               type: object
         "503":
           description: LLM service unavailable
           schema:
             allOf:
-            - $ref: '#/definitions/entity.ErrorResponse'
+            - $ref: '#/definitions/dto.ErrorResponse'
             - properties:
                 error:
-                  $ref: '#/definitions/entity.Error'
+                  $ref: '#/definitions/dto.Error'
               type: object
         "504":
           description: Gateway timeout
           schema:
             allOf:
-            - $ref: '#/definitions/entity.ErrorResponse'
+            - $ref: '#/definitions/dto.ErrorResponse'
             - properties:
                 error:
-                  $ref: '#/definitions/entity.Error'
+                  $ref: '#/definitions/dto.Error'
               type: object
       summary: Check API LLM health
       tags:

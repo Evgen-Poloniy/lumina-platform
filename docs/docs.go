@@ -15,6 +15,26 @@ const docTemplate = `{
     "host": "{{.Host}}",
     "basePath": "{{.BasePath}}",
     "paths": {
+        "/": {
+            "get": {
+                "description": "Get information about service",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "info"
+                ],
+                "summary": "Information",
+                "responses": {
+                    "200": {
+                        "description": "API status ok",
+                        "schema": {
+                            "$ref": "#/definitions/dto.Health"
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/chat": {
             "post": {
                 "security": [
@@ -40,7 +60,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/entity.Question"
+                            "$ref": "#/definitions/dto.Question"
                         }
                     }
                 ],
@@ -50,13 +70,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.DataResponse"
+                                    "$ref": "#/definitions/dto.DataResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/entity.Answer"
+                                            "$ref": "#/definitions/dto.Answer"
                                         }
                                     }
                                 }
@@ -68,13 +88,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -86,13 +106,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -104,13 +124,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -122,13 +142,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -140,13 +160,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -158,13 +178,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -176,13 +196,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -206,7 +226,7 @@ const docTemplate = `{
                     "200": {
                         "description": "API status ok",
                         "schema": {
-                            "$ref": "#/definitions/entity.Health"
+                            "$ref": "#/definitions/dto.Health"
                         }
                     },
                     "500": {
@@ -214,13 +234,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -232,13 +252,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -250,13 +270,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -268,7 +288,7 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "entity.Answer": {
+        "dto.Answer": {
             "type": "object",
             "properties": {
                 "answer": {
@@ -276,13 +296,13 @@ const docTemplate = `{
                 }
             }
         },
-        "entity.DataResponse": {
+        "dto.DataResponse": {
             "type": "object",
             "properties": {
                 "data": {}
             }
         },
-        "entity.Error": {
+        "dto.Error": {
             "type": "object",
             "properties": {
                 "code": {
@@ -293,13 +313,15 @@ const docTemplate = `{
                 }
             }
         },
-        "entity.ErrorResponse": {
+        "dto.ErrorResponse": {
             "type": "object",
             "properties": {
-                "error": {}
+                "error": {
+                    "$ref": "#/definitions/dto.Error"
+                }
             }
         },
-        "entity.Health": {
+        "dto.Health": {
             "type": "object",
             "properties": {
                 "status": {
@@ -307,7 +329,7 @@ const docTemplate = `{
                 }
             }
         },
-        "entity.Question": {
+        "dto.Question": {
             "type": "object",
             "required": [
                 "question"

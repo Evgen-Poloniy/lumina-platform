@@ -12,6 +12,26 @@
     "host": "localhost:3500",
     "basePath": "/",
     "paths": {
+        "/": {
+            "get": {
+                "description": "Get information about service",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "info"
+                ],
+                "summary": "Information",
+                "responses": {
+                    "200": {
+                        "description": "API status ok",
+                        "schema": {
+                            "$ref": "#/definitions/dto.Health"
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/chat": {
             "post": {
                 "security": [
@@ -37,7 +57,7 @@
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/entity.Question"
+                            "$ref": "#/definitions/dto.Question"
                         }
                     }
                 ],
@@ -47,13 +67,13 @@
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.DataResponse"
+                                    "$ref": "#/definitions/dto.DataResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/entity.Answer"
+                                            "$ref": "#/definitions/dto.Answer"
                                         }
                                     }
                                 }
@@ -65,13 +85,13 @@
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -83,13 +103,13 @@
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -101,13 +121,13 @@
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -119,13 +139,13 @@
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -137,13 +157,13 @@
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -155,13 +175,13 @@
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -173,13 +193,13 @@
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -203,7 +223,7 @@
                     "200": {
                         "description": "API status ok",
                         "schema": {
-                            "$ref": "#/definitions/entity.Health"
+                            "$ref": "#/definitions/dto.Health"
                         }
                     },
                     "500": {
@@ -211,13 +231,13 @@
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -229,13 +249,13 @@
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -247,13 +267,13 @@
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/entity.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ErrorResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "error": {
-                                            "$ref": "#/definitions/entity.Error"
+                                            "$ref": "#/definitions/dto.Error"
                                         }
                                     }
                                 }
@@ -265,7 +285,7 @@
         }
     },
     "definitions": {
-        "entity.Answer": {
+        "dto.Answer": {
             "type": "object",
             "properties": {
                 "answer": {
@@ -273,13 +293,13 @@
                 }
             }
         },
-        "entity.DataResponse": {
+        "dto.DataResponse": {
             "type": "object",
             "properties": {
                 "data": {}
             }
         },
-        "entity.Error": {
+        "dto.Error": {
             "type": "object",
             "properties": {
                 "code": {
@@ -290,13 +310,15 @@
                 }
             }
         },
-        "entity.ErrorResponse": {
+        "dto.ErrorResponse": {
             "type": "object",
             "properties": {
-                "error": {}
+                "error": {
+                    "$ref": "#/definitions/dto.Error"
+                }
             }
         },
-        "entity.Health": {
+        "dto.Health": {
             "type": "object",
             "properties": {
                 "status": {
@@ -304,7 +326,7 @@
                 }
             }
         },
-        "entity.Question": {
+        "dto.Question": {
             "type": "object",
             "required": [
                 "question"
