@@ -2,8 +2,8 @@ TARGET = app
 CGO_ENABLED = 0
 GOOS = linux
 GOARCH = amd64
-CMD_API_DIR = cmd/api
-BUILD_DIR = bin64
+CMD_API_DIR = cmd/lumina-platform
+BUILD_DIR = bin
 
 IMAGE_NAME = lumina-platform-image
 CONTAINER_NAME = lumina-platform
@@ -27,8 +27,8 @@ run:
 test:
 	go test -count=1 -v ./test/...
 
-docs:
-	swag init -g cmd/api/main.go
+swag-init:
+	swag init -g internal/app/app.go
 
 clean:
 	rm $(BUILD_DIR)/$(TARGET)
@@ -46,7 +46,7 @@ run-container:
 	docker run --name $(CONTAINER_NAME) \
 	-v "$$PWD/config:/app/config" \
 	--env-file config/.env \
-	-p 3505:8080 \
+	-p 3500:8080 \
 	$(IMAGE_NAME)
 
 start:
@@ -54,5 +54,3 @@ start:
 
 stop:
 	docker stop $(CONTAINER_NAME)
-
-.PHONY: all, launch, run, clean, info, $(TARGET), install, test, build-image, build-container, start, stop, docs
