@@ -2,19 +2,22 @@ package service
 
 import (
 	"context"
-	"lumina-platform/internal/entity"
+	"lumina-platform/internal/dto"
 	"lumina-platform/internal/gateway"
+	"lumina-platform/pkg/logger"
 )
 
 // Service (business logic)
 type LLMService struct {
 	gateway gateway.LLM
+	logger  logger.Logger
 }
 
 // Constructor for service layer
-func NewLLMService(gateway gateway.LLM) *LLMService {
+func NewLLMService(gateway gateway.LLM, logger logger.Logger) *LLMService {
 	return &LLMService{
 		gateway: gateway,
+		logger:  logger,
 	}
 }
 
@@ -24,7 +27,7 @@ func (s *LLMService) CheckHealth() error {
 }
 
 // Make request to API LLM
-func (s *LLMService) MakeRequest(req *entity.Question) (string, error) {
+func (s *LLMService) MakeRequest(req *dto.Question) (string, error) {
 	return s.gateway.MakeRequest(req)
 }
 
@@ -34,6 +37,6 @@ func (s *LLMService) CheckHealthCtx(ctx context.Context) error {
 }
 
 // Make request to API LLM
-func (s *LLMService) MakeRequestCtx(ctx context.Context, req *entity.Question) (string, error) {
+func (s *LLMService) MakeRequestCtx(ctx context.Context, req *dto.Question) (string, error) {
 	return s.gateway.MakeRequestCtx(ctx, req)
 }
