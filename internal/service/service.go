@@ -2,11 +2,11 @@ package service
 
 import (
 	"context"
-	"lumina-platform/internal/adapter/gateway"
 	"lumina-platform/internal/entity"
+	"lumina-platform/internal/gateway"
 )
 
-type Model interface {
+type LLM interface {
 	CheckHealth() error
 	MakeRequest(req *entity.Question) (string, error)
 
@@ -15,11 +15,11 @@ type Model interface {
 }
 
 type Service struct {
-	Model
+	LLM
 }
 
 func NewService(gateway gateway.LLM) *Service {
 	return &Service{
-		Model: NewLLMService(gateway),
+		LLM: NewLLMService(gateway),
 	}
 }

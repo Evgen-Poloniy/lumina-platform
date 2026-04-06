@@ -12,11 +12,11 @@ import (
 
 // Handler
 type Handler struct {
-	service service.Model
+	service service.LLM
 }
 
 // NewHandler creates a new Handler with the given service
-func NewHandler(service service.Model) *Handler {
+func NewHandler(service service.LLM) *Handler {
 	return &Handler{
 		service: service,
 	}

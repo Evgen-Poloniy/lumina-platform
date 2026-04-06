@@ -2,8 +2,8 @@ package service
 
 import (
 	"context"
-	"lumina-platform/internal/adapter/gateway"
 	"lumina-platform/internal/entity"
+	"lumina-platform/internal/gateway"
 )
 
 // Service (business logic)
