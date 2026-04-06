@@ -9,14 +9,15 @@ RUN go mod download
 
 COPY cmd/ ./cmd/
 COPY internal/ ./internal/
+COPY pkg/ ./pkg/
 COPY docs/ ./docs/
 
-RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o ./bin64/app ./cmd/api/main.go
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o ./bin/app ./cmd/lumina-platform/main.go
 
 FROM scratch
 
 WORKDIR /lumina-platform
 
-COPY --from=builder /app/bin64/app ./
+COPY --from=builder /app/bin/app ./
 
 CMD ["./app"]
