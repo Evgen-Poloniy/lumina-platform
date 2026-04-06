@@ -5,6 +5,7 @@ bin64
 bin
 vendor
 local-deps
+logs
 
 .git/
 .vscode/
