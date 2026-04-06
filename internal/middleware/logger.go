@@ -18,8 +18,6 @@ func Logger(logger logger.Logger) gin.HandlerFunc {
 		latency := time.Since(start)
 		statusCode := c.Writer.Status()
 
-		fmt.Println(statusCode)
-
 		entry := logger.WithFields(map[string]interface{}{
 			"status_code": statusCode,
 			"method":      c.Request.Method,
