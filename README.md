@@ -5,7 +5,7 @@ This project provides a interface for interacting with a service of **Large Lang
 ## Required
 
 Version:
-- Golang (Go): 1.25.4
+- Golang (Go): 1.26.1
 - github.com/nexula-rg/go-lumina
 
 ## Overview
