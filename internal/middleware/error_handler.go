@@ -12,6 +12,21 @@ import (
 
 func ErrorHandler() gin.HandlerFunc {
 	return func(c *gin.Context) {
+		if len(c.Errors) > 0 {
+			err := c.Errors.Last().Err
+			statusCode := c.MustGet("status_code").(int)
+			code := c.MustGet("code").(string)
+
+			c.AbortWithStatusJSON(statusCode, dto.ErrorResponse{
+				Error: dto.Error{
+					Code:    code,
+					Message: err.Error(),
+				},
+			})
+
+			return
+		}
+
 		c.Next()
 
 		if len(c.Errors) == 0 {
