@@ -5,20 +5,65 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 
 	"lumina-platform/pkg/logger"
 )
 
 func Logger(logger logger.Logger) gin.HandlerFunc {
 	return func(c *gin.Context) {
+		var statusCode int
+		var code string
+
+		id := uuid.New().String()
+
+		entry := logger.WithFields(map[string]interface{}{
+			"id":     id,
+			"method": c.Request.Method,
+			"path":   c.Request.URL.Path,
+			"ip":     c.ClientIP(),
+		})
+
+		if len(c.Errors) > 0 {
+			err := c.Errors.Last().Err
+
+			statusCode, _ = c.MustGet("status_code").(int)
+			code, _ = c.MustGet("code").(string)
+
+			entry = entry.WithFields(map[string]interface{}{
+				"status_code": statusCode,
+				"code":        code,
+			})
+
+			if statusCode >= 500 {
+				entry.Error(err.Error())
+			} else {
+				entry.Warn(err.Error())
+			}
+
+			return
+		}
+
+		switch {
+		case statusCode >= 500:
+			entry.Error("request start with error")
+			return
+		case statusCode >= 400:
+			entry.Warn("request start with warning")
+			return
+		default:
+			entry.Info("request start")
+		}
+
 		start := time.Now()
 
 		c.Next()
 
 		latency := time.Since(start)
-		statusCode := c.Writer.Status()
+		statusCode = c.Writer.Status()
 
-		entry := logger.WithFields(map[string]interface{}{
+		entry = logger.WithFields(map[string]interface{}{
+			"id":          id,
 			"status_code": statusCode,
 			"method":      c.Request.Method,
 			"path":        c.Request.URL.Path,
