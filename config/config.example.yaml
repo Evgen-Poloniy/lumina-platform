@@ -13,6 +13,13 @@ logger:
   files:
     - filepath
 
+# Options for rate limiter into middleware
+rate_limitter:
+  req_per_sec: 1
+  burst_size: 5
+  client_ttl: 3m
+  cleanup_interval: 1m
+
 # API information
 info:
   service: Lumina platform
