@@ -19,3 +19,6 @@ var (
 	ErrWrongAuthHeader   = errors.New("authorization header must start with 'API-KEY '")
 	ErrInvalidAPIKey     = errors.New("invalid API key")
 )
+
+// Rate limit error
+var ErrRatelimit = errors.New("rate limit exceeded")
