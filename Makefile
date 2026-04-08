@@ -36,8 +36,8 @@ clean:
 install:
 	mkdir -p local-deps
 	[ -d local-deps/go-lumina ] || git clone https://github.com/nexula-rg/go-lumina.git ./local-deps/go-lumina
+	rm -rf local-deps/go-lumina/.git
 	go mod tidy
-
 
 build-image:
 	docker build -t $(IMAGE_NAME) .
