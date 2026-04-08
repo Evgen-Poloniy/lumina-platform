@@ -87,7 +87,7 @@ func Run() {
 	baseHandler := baseurl.NewHandler(service, &config.Info)
 	v1Handler := v1.NewHandler(service)
 
-	router := baseurl.NewRouter(baseHandler, logger)
+	router := baseurl.NewRouter(baseHandler, logger, &config.RateLimiter)
 	v1.NewRouter(router, v1Handler, apiKeyHash)
 
 	// Initialize server
