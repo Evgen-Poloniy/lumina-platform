@@ -2,6 +2,7 @@ package baseurl
 
 import (
 	"fmt"
+	"lumina-platform/internal/config"
 	"lumina-platform/internal/middleware"
 	"lumina-platform/pkg/logger"
 
@@ -13,7 +14,7 @@ import (
 )
 
 // NewRouter returns gin Engine for routing endpoints and launch server
-func NewRouter(handler *Handler, logger logger.Logger) *gin.Engine {
+func NewRouter(handler *Handler, logger logger.Logger, config *config.RateLimiterConfig) *gin.Engine {
 	gin.SetMode(gin.ReleaseMode)
 
 	router := gin.New()
@@ -23,9 +24,12 @@ func NewRouter(handler *Handler, logger logger.Logger) *gin.Engine {
 		gin.Recovery(),
 		middleware.CORS(),
 		middleware.SecureHeaders(),
+		middleware.RateLimit(config),
 		middleware.Logger(logger),
 		middleware.ErrorHandler(),
 	)
+
+	middleware.StartRateLimiterCleanup(config)
 
 	router.GET("/", handler.info)
 	router.GET("/health", handler.health)
