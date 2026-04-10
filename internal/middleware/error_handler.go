@@ -38,9 +38,9 @@ func ErrorHandler() gin.HandlerFunc {
 		err := c.Errors.Last().Err
 
 		// Error mapping
-		if luminaError, ok := errors.AsType[*lumina.ErrorResponse](err); ok {
+		if luminaError, ok := errors.AsType[*lumina.Error](err); ok {
 			statusCode = luminaError.StatusCode
-			code = luminaError.Details.Code
+			code = luminaError.Code
 
 			if luminaError.StatusCode == http.StatusServiceUnavailable {
 				err = errors.New("cannot reach external service: no connection could be made because the target machine actively refused it")
