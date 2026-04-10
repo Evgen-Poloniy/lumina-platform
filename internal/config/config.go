@@ -44,10 +44,12 @@ type (
 
 	// Config is the structure for save service config
 	Config struct {
-		Logger      LoggerConfig      `yaml:"logger"`
-		Server      ServerConfig      `yaml:"server"`
-		RateLimiter RateLimiterConfig `yaml:"rate_limiter"`
-		Info        APIInfo           `yaml:"info"`
+		Logger       LoggerConfig      `yaml:"logger"`
+		Server       ServerConfig      `yaml:"server"`
+		RateLimiter  RateLimiterConfig `yaml:"rate_limiter"`
+		Info         APIInfo           `yaml:"info"`
+		APIKey       string            `env:"API_KEY" env-required:"true"`
+		LuminaAPIKey string            `env:"LUMINA_API_KEY" env-required:"true"`
 	}
 )
 

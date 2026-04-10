@@ -35,16 +35,6 @@ import (
 // @in header
 // @name X-API-Key
 func Run() {
-	apiKey := os.Getenv("API_KEY")
-	if apiKey == "" {
-		logrus.Fatalln("error when loading env API_KEY")
-	}
-
-	apiKeyHash, err := bcrypt.GenerateFromPassword([]byte(apiKey), bcrypt.DefaultCost)
-	if err != nil {
-		logrus.Fatalf("error when generation API_KEY hash: %v", err)
-	}
-
 	configPath := os.Getenv("CONFIG_PATH")
 	if configPath == "" {
 		logrus.Fatalln("error when loading env CONFIG_PATH")
@@ -53,6 +43,11 @@ func Run() {
 	config, err := config.LoadConfig(configPath)
 	if err != nil {
 		logrus.Fatalf("error when loading config: %v", err)
+	}
+
+	apiKeyHash, err := bcrypt.GenerateFromPassword([]byte(config.APIKey), bcrypt.DefaultCost)
+	if err != nil {
+		logrus.Fatalf("error when generation API_KEY hash: %v", err)
 	}
 
 	loggerConfig := logger.Config{
@@ -72,7 +67,7 @@ func Run() {
 		}
 	}()
 
-	client, err := lumina.NewClient(apiKey)
+	client, err := lumina.NewClient(config.LuminaAPIKey)
 	if err != nil {
 		logger.Fatal(err.Error())
 	}
