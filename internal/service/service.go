@@ -7,6 +7,7 @@ import (
 	"lumina-platform/pkg/logger"
 )
 
+// LLL is the interface for interact with external LLM service
 type LLM interface {
 	CheckHealth() error
 	MakeRequest(req *dto.Question) (string, error)
@@ -15,8 +16,13 @@ type LLM interface {
 	MakeRequestCtx(ctx context.Context, req *dto.Question) (string, error)
 }
 
+// Authentication is the interface for interact with authentication services
+type Authentication interface {
+}
+
 type Service struct {
 	LLM
+	Authentication
 }
 
 func NewService(gateway gateway.LLM, logger logger.Logger) *Service {
