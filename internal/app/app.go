@@ -82,7 +82,7 @@ func Run() {
 	}
 
 	// Initialize all layers: model, service, handler
-	gateway := gateway.NewGateway(client, logger)
+	gateway := gateway.NewGateway(client, nil, nil, logger)
 	service := service.NewLLMService(gateway, logger)
 	baseHandler := baseurl.NewHandler(service, &config.Info)
 	v1Handler := v1.NewHandler(service)
