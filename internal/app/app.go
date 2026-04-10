@@ -72,10 +72,6 @@ func Run() {
 		logger.Fatal(err.Error())
 	}
 
-	if err := client.Ping(); err != nil {
-		logger.Fatal(err.Error())
-	}
-
 	// Initialize all layers: model, service, handler
 	gateway := gateway.NewGateway(client, logger)
 	service := service.NewLLMService(gateway, logger)
