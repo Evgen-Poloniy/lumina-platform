@@ -48,12 +48,9 @@ func ErrorHandler() gin.HandlerFunc {
 		} else if appError, ok := errors.AsType[*errs.AppError](err); ok {
 			statusCode = appError.StatusCode
 			code = appError.Code
-		} else if errors.Is(err, errs.ErrMissingAuthHeader) {
+		} else if errors.Is(err, errs.ErrMissingAPIKey) {
 			statusCode = http.StatusUnauthorized
-			code = "MISSING_AUTH_HEADER"
-		} else if errors.Is(err, errs.ErrWrongAuthHeader) {
-			statusCode = http.StatusUnauthorized
-			code = "WRONG_AUTH_HEADER"
+			code = "MISSING_API_KEY"
 		} else if errors.Is(err, errs.ErrInvalidAPIKey) {
 			statusCode = http.StatusUnauthorized
 			code = "INVALID_API_KEY"

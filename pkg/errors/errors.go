@@ -15,9 +15,8 @@ func (e *AppError) Error() string {
 
 // Authentication errors
 var (
-	ErrMissingAuthHeader = errors.New("authorization header is required")
-	ErrWrongAuthHeader   = errors.New("authorization header must start with 'API-KEY '")
-	ErrInvalidAPIKey     = errors.New("invalid API key")
+	ErrMissingAPIKey = errors.New("missing API key")
+	ErrInvalidAPIKey = errors.New("invalid API key")
 )
 
 // Rate limit error
