@@ -16,13 +16,8 @@ type LLM interface {
 	MakeRequestCtx(ctx context.Context, req *dto.Question) (string, error)
 }
 
-// Authentication is the interface for interact with authentication services
-type Authentication interface {
-}
-
 type Service struct {
 	LLM
-	Authentication
 }
 
 func NewService(gateway gateway.LLM, logger logger.Logger) *Service {

@@ -33,7 +33,7 @@ import (
 // @schemes         http
 // @securityDefinitions.apikey ApiKeyAuth
 // @in header
-// @name Authorization
+// @name X-API-Key
 func Run() {
 	apiKey := os.Getenv("API_KEY")
 	if apiKey == "" {
@@ -82,7 +82,7 @@ func Run() {
 	}
 
 	// Initialize all layers: model, service, handler
-	gateway := gateway.NewGateway(client, nil, nil, logger)
+	gateway := gateway.NewGateway(client, logger)
 	service := service.NewLLMService(gateway, logger)
 	baseHandler := baseurl.NewHandler(service, &config.Info)
 	v1Handler := v1.NewHandler(service)
