@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"time"
 
 	"github.com/go-playground/validator/v10"
@@ -19,7 +20,7 @@ type (
 		TimeForGracefulShutdown time.Duration `yaml:"time_for_graceful_shutdown" env-default:"10s"`
 	}
 
-	// Logger config from config.yaml
+	// LoggerConfig is the config for logger
 	LoggerConfig struct {
 		Level  string   `yaml:"level" env-default:"info" validate:"oneof=trace debug info warn error panic fatal"`
 		Format string   `yaml:"format" env-default:"json" validate:"oneof=text json"`
@@ -27,6 +28,7 @@ type (
 		Files  []string `yaml:"files"`
 	}
 
+	// RateLimiterConfig is the config for request rate limiter
 	RateLimiterConfig struct {
 		RequestsPerSecond rate.Limit    `yaml:"req_per_sec" env-default:"1" validate:"gte=1,lte=10"`
 		BurstSize         int           `yaml:"burst_size" env-default:"5" validate:"gte=1,lte=10"`
@@ -42,12 +44,22 @@ type (
 		APIDocsPath string `yaml:"api_docs_path"`
 	}
 
+	// CORSConfig is the config for CORS policy
+	CORSConfig struct {
+		AllowedOrigin    string        `yaml:"allowed_origin"`
+		AllowCredentials bool          `yaml:"allow_credentials"`
+		AllowedHeaders   []string      `yaml:"allowed_headers"`
+		AllowedMethods   []string      `yaml:"allowed_methods"`
+		MaxAge           time.Duration `yaml:"max_age" validate:"required,gte=1m,lte=24h"`
+	}
+
 	// Config is the structure for save service config
 	Config struct {
 		Logger       LoggerConfig      `yaml:"logger"`
 		Server       ServerConfig      `yaml:"server"`
 		RateLimiter  RateLimiterConfig `yaml:"rate_limiter"`
 		Info         APIInfo           `yaml:"info"`
+		CORS         CORSConfig        `yaml:"cors"`
 		APIKey       string            `env:"API_KEY" env-required:"true"`
 		LuminaAPIKey string            `env:"LUMINA_API_KEY" env-required:"true"`
 	}
@@ -65,5 +77,31 @@ func LoadConfig(path string) (Config, error) {
 		return Config{}, err
 	}
 
+	if err := normalizeCORSConfig(&config.CORS); err != nil {
+		return Config{}, err
+	}
+
 	return config, nil
+}
+
+func normalizeCORSConfig(config *CORSConfig) error {
+	if config.AllowedOrigin == "" {
+		config.AllowedOrigin = "*"
+	}
+
+	if config.AllowedOrigin == "*" && config.AllowCredentials {
+		return errors.New("invalid CORS config: wildcard origin cannot be used with credentials")
+	}
+
+	if len(config.AllowedHeaders) == 0 {
+		config.AllowedHeaders = []string{"*"}
+	}
+
+	if len(config.AllowedMethods) == 0 {
+		config.AllowedMethods = []string{
+			"GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS", "HEAD",
+		}
+	}
+
+	return nil
 }

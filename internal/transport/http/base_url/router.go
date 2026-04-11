@@ -14,7 +14,12 @@ import (
 )
 
 // NewRouter returns gin Engine for routing endpoints and launch server
-func NewRouter(handler *Handler, logger logger.Logger, config *config.RateLimiterConfig) *gin.Engine {
+func NewRouter(
+	handler *Handler,
+	logger logger.Logger,
+	rateLimiterConfig *config.RateLimiterConfig,
+	corsConfig *config.CORSConfig,
+) *gin.Engine {
 	gin.SetMode(gin.ReleaseMode)
 
 	router := gin.New()
@@ -22,14 +27,14 @@ func NewRouter(handler *Handler, logger logger.Logger, config *config.RateLimite
 
 	router.Use(
 		gin.Recovery(),
-		middleware.CORS(),
+		middleware.CORS(corsConfig),
 		middleware.SecureHeaders(),
-		middleware.RateLimit(config),
+		middleware.RateLimit(rateLimiterConfig),
 		middleware.Logger(logger),
 		middleware.ErrorHandler(),
 	)
 
-	middleware.StartRateLimiterCleanup(config)
+	middleware.StartRateLimiterCleanup(rateLimiterConfig)
 
 	router.GET("/", handler.info)
 	router.GET("/health", handler.health)

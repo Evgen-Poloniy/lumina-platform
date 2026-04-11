@@ -1,12 +1,20 @@
 package middleware
 
-import "github.com/gin-gonic/gin"
+import (
+	"lumina-platform/internal/config"
+	"strconv"
+	"strings"
 
-func CORS() gin.HandlerFunc {
+	"github.com/gin-gonic/gin"
+)
+
+func CORS(config *config.CORSConfig) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		c.Header("Access-Control-Allow-Origin", "*")
-		c.Header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-API-Key")
-		c.Header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, PATCH")
+		c.Header("Access-Control-Allow-Origin", config.AllowedOrigin)
+		c.Header("Access-Control-Allow-Credentials", strconv.FormatBool(config.AllowCredentials))
+		c.Header("Access-Control-Allow-Headers", strings.Join(config.AllowedHeaders, ", "))
+		c.Header("Access-Control-Allow-Methods", strings.Join(config.AllowedMethods, ", "))
+		c.Header("Access-Control-Max-Age", strconv.Itoa(int(config.MaxAge.Seconds())))
 
 		if c.Request.Method == "OPTIONS" {
 			c.AbortWithStatus(204)
