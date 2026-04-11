@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"lumina-platform/internal/config"
 	"lumina-platform/internal/gateway"
 	httpserver "lumina-platform/internal/server/http"
@@ -18,7 +19,6 @@ import (
 	"time"
 
 	"github.com/nexula-rg/go-lumina"
-	"github.com/sirupsen/logrus"
 	"golang.org/x/crypto/bcrypt"
 
 	_ "lumina-platform/docs"
@@ -37,17 +37,17 @@ import (
 func Run() {
 	configPath := os.Getenv("CONFIG_PATH")
 	if configPath == "" {
-		logrus.Fatalln("error when loading env CONFIG_PATH")
+		log.Fatalln("error when loading env CONFIG_PATH")
 	}
 
 	config, err := config.LoadConfig(configPath)
 	if err != nil {
-		logrus.Fatalf("error when loading config: %v", err)
+		log.Fatalf("error when loading config: %v", err)
 	}
 
 	apiKeyHash, err := bcrypt.GenerateFromPassword([]byte(config.APIKey), bcrypt.DefaultCost)
 	if err != nil {
-		logrus.Fatalf("error when generation API_KEY hash: %v", err)
+		log.Fatalf("error when generation API_KEY hash: %v", err)
 	}
 
 	loggerConfig := logger.Config{
@@ -59,7 +59,7 @@ func Run() {
 
 	logger, err := logger.NewLogrusLogger(&loggerConfig)
 	if err != nil {
-		logrus.Fatalf("error when loading the logger: %v", err)
+		log.Fatalf("error when loading the logger: %v", err)
 	}
 	defer func() {
 		if err := logger.Close(); err != nil {
