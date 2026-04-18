@@ -1,0 +1,110 @@
+package app
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log"
+	"lumina-platform/internal/config"
+	"lumina-platform/internal/gateway"
+	httpserver "lumina-platform/internal/server/http"
+	"lumina-platform/internal/service"
+	baseurl "lumina-platform/internal/transport/http/base_url"
+	v1 "lumina-platform/internal/transport/http/v1"
+	"lumina-platform/pkg/logger"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/nexula-rg/go-lumina"
+	"golang.org/x/crypto/bcrypt"
+
+	_ "lumina-platform/docs"
+)
+
+// @title           Lumina Platform API
+// @version         1.0
+// @description     API service for interacting with LLM.
+// @description     Provides health check and request execution endpoints.
+// @host            localhost:3500
+// @BasePath        /
+// @schemes         http
+// @securityDefinitions.apikey ApiKeyAuth
+// @in header
+// @name X-API-Key
+func Run() {
+	configPath := os.Getenv("CONFIG_PATH")
+	if configPath == "" {
+		log.Fatalln("error when loading env CONFIG_PATH")
+	}
+
+	config, err := config.LoadConfig(configPath)
+	if err != nil {
+		log.Fatalf("error when loading config: %v", err)
+	}
+
+	apiKeyHash, err := bcrypt.GenerateFromPassword([]byte(config.APIKey), bcrypt.DefaultCost)
+	if err != nil {
+		log.Fatalf("error when generation API_KEY hash: %v", err)
+	}
+
+	loggerConfig := logger.Config{
+		Level:  config.Logger.Level,
+		Format: config.Logger.Format,
+		Output: config.Logger.Output,
+		Files:  config.Logger.Files,
+	}
+
+	logger, err := logger.NewLogrusLogger(&loggerConfig)
+	if err != nil {
+		log.Fatalf("error when loading the logger: %v", err)
+	}
+	defer func() {
+		if err := logger.Close(); err != nil {
+			logger.Errorf("error when closing the logger: %v", err)
+		}
+	}()
+
+	client, err := lumina.NewClient(config.LuminaAPIKey)
+	if err != nil {
+		logger.Fatal(err.Error())
+	}
+
+	// Initialize all layers: model, service, handler
+	gateway := gateway.NewGateway(client, logger)
+	service := service.NewLLMService(gateway, logger)
+	baseHandler := baseurl.NewHandler(service, &config.Info)
+	v1Handler := v1.NewHandler(service)
+
+	router := baseurl.NewRouter(baseHandler, logger, &config.RateLimiter, &config.CORS)
+	v1.NewRouter(router, v1Handler, apiKeyHash)
+
+	// Initialize server
+	server := httpserver.NewServer(&config.Server, router)
+
+	// Launching server in goroutine
+	go func() {
+		logger.Infof("server is running on %s:%s", config.Server.Host, config.Server.Port)
+		if err := server.Start(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			logger.Errorf("server error: %v", err)
+		}
+	}()
+
+	// Wait signal of interrupt (graceful shutdown)
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
+	<-quit
+
+	// Create context with timeout
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	// Shutting down server
+	if err := server.Shutdown(ctx); err != nil {
+		logger.Fatal(fmt.Sprintf("server forced to shutdown: %v", err))
+	}
+
+	logger.Info("server stop")
+}

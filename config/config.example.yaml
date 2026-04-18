@@ -1,0 +1,46 @@
+# Http server config
+server:
+  read_timeout: 4s
+  write_timeout: 10s
+  max_header_bytes: 1048576 # 1 MB
+  time_for_graceful_shutdown: 10s # seconds
+
+# Logger config
+logger:
+  level: info  # trace, debug, info, warn, error, panic, fatal
+  format: json # text, json
+  output: stdout
+  files:
+    - filepath
+
+# Options for rate limiter into middleware
+rate_limitter:
+  req_per_sec: 1
+  burst_size: 5
+  client_ttl: 3m
+  cleanup_interval: 1m
+
+# API information
+info:
+  service: Lumina platform
+  version: 1.0.0
+  description: It is the service for interact with LLM
+  api_docs_path: /swagger/index.html
+
+# CORS policy
+cors:
+  allowed_origin:
+    - http://localhost:8080
+  allow_credentials: true
+  allowed_headers:
+    - Content-Type
+    - Content-Length
+    - Authorization
+    - X-API-Key
+    - Accept
+    - Origin
+    - User-Agent
+  allowed_methods:
+    - GET
+    - POST
+  max_age: 24h
