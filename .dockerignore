@@ -1,6 +1,7 @@
 .env
 .env.example
 config.example.yaml
+logs
 
 .vscode/
 .git/
