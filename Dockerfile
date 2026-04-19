@@ -7,6 +7,10 @@ COPY local-deps/ ./local-deps/
 
 RUN go mod download
 
+RUN apt-get update \
+ && apt-get install -y curl \
+ && rm -rf /var/lib/apt/lists/*
+
 COPY cmd/ ./cmd/
 COPY internal/ ./internal/
 COPY pkg/ ./pkg/
