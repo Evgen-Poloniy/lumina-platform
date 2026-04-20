@@ -100,7 +100,7 @@ make build-image
 3) Run container
 ```bash
 docker run --name lumina-platform \
-  -v "$PWD/config:/lumina-platform/config" \
+  -v "$PWD/config:/app/config" \
   --env-file config/.env \
   -p 8080:8080 \
   lumina-platform-image
@@ -135,12 +135,3 @@ or
 ```bash
 make stop
 ```
-
-## Testing
-
-1) Launch integration tests
-```bash
-go test ./test... -v -count=1
-```
-
-> Required real connection with Lumina REST API
