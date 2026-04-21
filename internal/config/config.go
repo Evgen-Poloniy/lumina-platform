@@ -56,10 +56,11 @@ type (
 	}
 
 	AuthConfig struct {
-		Realm       string `yaml:"realm" env-required:"true"`
-		ClientID    string `yaml:"client_id" env-required:"true"`
-		IdpUrl      string `yaml:"udp_url" env-required:"true"`
-		RedirectUrl string `yaml:"redirect_url" env-required:"true"`
+		Realm        string `yaml:"realm" env-required:"true"`
+		ClientID     string `yaml:"client_id" env-required:"true"`
+		ClientSecret string `env:"CLIENT_SECRET" env-required:"true"`
+		IdpUrl       string `yaml:"udp_url" env-required:"true"`
+		RedirectUrl  string `yaml:"redirect_url" env-required:"true"`
 	}
 
 	// Config is the structure for save service config
