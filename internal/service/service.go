@@ -20,6 +20,7 @@ type LLM interface {
 // Auth is the interface for interact with identity provider service
 type Auth interface {
 	ExchangeCodeForToken(code string, config *config.AuthConfig) (map[string]any, error)
+	RefreshToken(refreshToken string, config *config.AuthConfig) (*dto.TokenResponse, error)
 }
 
 type Service struct {
@@ -29,7 +30,7 @@ type Service struct {
 
 func NewService(llm gateway.LLM, auth gateway.Auth, logger logger.Logger) *Service {
 	return &Service{
-		LLM: NewLLMService(llm, logger),
+		LLM:  NewLLMService(llm, logger),
 		Auth: NewAuthService(auth, logger),
 	}
 }
