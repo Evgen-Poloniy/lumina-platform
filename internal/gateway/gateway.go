@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"context"
+	"lumina-platform/internal/config"
 	"lumina-platform/internal/dto"
 	"lumina-platform/pkg/logger"
 
@@ -17,9 +18,15 @@ type LLM interface {
 	MakeRequestCtx(ctx context.Context, req *dto.Question) (string, error)
 }
 
-// Gateway to API LLM
+// Auth is the interface for interact with identity provider service
+type Auth interface {
+	ExchangeCodeForToken(code string, config *config.AuthConfig) (map[string]any, error)
+}
+
+// Gateway to API LLM and IdP
 type Gateway struct {
 	LLM
+	Auth
 }
 
 // NewGateway is the constructor for Gateway
