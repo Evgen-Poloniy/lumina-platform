@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"lumina-platform/internal/config"
 	"lumina-platform/internal/dto"
 	"lumina-platform/internal/gateway"
 	"lumina-platform/pkg/logger"
@@ -16,12 +17,19 @@ type LLM interface {
 	MakeRequestCtx(ctx context.Context, req *dto.Question) (string, error)
 }
 
-type Service struct {
-	LLM
+// Auth is the interface for interact with identity provider service
+type Auth interface {
+	ExchangeCodeForToken(code string, config *config.AuthConfig) (map[string]any, error)
 }
 
-func NewService(llm gateway.LLM, logger logger.Logger) *Service {
+type Service struct {
+	LLM
+	Auth
+}
+
+func NewService(llm gateway.LLM, auth gateway.Auth, logger logger.Logger) *Service {
 	return &Service{
 		LLM: NewLLMService(llm, logger),
+		Auth: NewAuthService(auth, logger),
 	}
 }
