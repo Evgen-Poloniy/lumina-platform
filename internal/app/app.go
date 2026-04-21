@@ -76,7 +76,7 @@ func Run() {
 	gateway := gateway.NewGateway(client, logger)
 	service := service.NewLLMService(gateway, logger)
 	baseHandler := baseurl.NewHandler(service, &config.Info)
-	v1Handler := v1.NewHandler(service)
+	v1Handler := v1.NewHandler(service, &config.Auth)
 
 	router := baseurl.NewRouter(baseHandler, logger, &config.RateLimiter, &config.CORS)
 	v1.NewRouter(router, v1Handler, apiKeyHash)
