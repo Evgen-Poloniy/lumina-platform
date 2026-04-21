@@ -20,7 +20,7 @@ import (
 func (h *Handler) health(c *gin.Context) {
 	ctx := c.Request.Context()
 
-	if err := h.service.CheckHealthCtx(ctx); err != nil {
+	if err := h.llm.CheckHealthCtx(ctx); err != nil {
 		c.Error(err)
 		return
 	}
