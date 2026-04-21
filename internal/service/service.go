@@ -20,8 +20,8 @@ type Service struct {
 	LLM
 }
 
-func NewService(gateway gateway.LLM, logger logger.Logger) *Service {
+func NewService(llm gateway.LLM, logger logger.Logger) *Service {
 	return &Service{
-		LLM: NewLLMService(gateway, logger),
+		LLM: NewLLMService(llm, logger),
 	}
 }

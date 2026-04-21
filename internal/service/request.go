@@ -9,34 +9,34 @@ import (
 
 // Service (business logic)
 type LLMService struct {
-	gateway gateway.LLM
+	llm gateway.LLM
 	logger  logger.Logger
 }
 
 // Constructor for service layer
-func NewLLMService(gateway gateway.LLM, logger logger.Logger) *LLMService {
+func NewLLMService(llm gateway.LLM, logger logger.Logger) *LLMService {
 	return &LLMService{
-		gateway: gateway,
+		llm: llm,
 		logger:  logger,
 	}
 }
 
 // Check health condition of API LLM
 func (s *LLMService) CheckHealth() error {
-	return s.gateway.Ping()
+	return s.llm.Ping()
 }
 
 // Make request to API LLM
 func (s *LLMService) MakeRequest(req *dto.Question) (string, error) {
-	return s.gateway.MakeRequest(req)
+	return s.llm.MakeRequest(req)
 }
 
 // Check health condition of API LLM
 func (s *LLMService) CheckHealthCtx(ctx context.Context) error {
-	return s.gateway.PingCtx(ctx)
+	return s.llm.PingCtx(ctx)
 }
 
 // Make request to API LLM
 func (s *LLMService) MakeRequestCtx(ctx context.Context, req *dto.Question) (string, error) {
-	return s.gateway.MakeRequestCtx(ctx, req)
+	return s.llm.MakeRequestCtx(ctx, req)
 }
