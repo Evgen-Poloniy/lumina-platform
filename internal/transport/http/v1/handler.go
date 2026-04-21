@@ -7,14 +7,16 @@ import (
 
 // Handler
 type Handler struct {
-	llm service.LLM
-	config  *config.AuthConfig
+	llm    service.LLM
+	auth   service.Auth
+	config *config.AuthConfig
 }
 
 // NewHandler creates a new Handler with the given service
-func NewHandler(service service.LLM, config *config.AuthConfig) *Handler {
+func NewHandler(llm service.LLM, auth service.Auth, config *config.AuthConfig) *Handler {
 	return &Handler{
-		llm: service,
-		config:  config,
+		llm:    llm,
+		auth:   auth,
+		config: config,
 	}
 }
