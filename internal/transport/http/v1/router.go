@@ -17,7 +17,7 @@ func NewRouter(router *gin.Engine, handler *Handler, apiKeyHash []byte) {
 		{
 			auth.GET("/login", handler.login)
 			auth.GET("/callback", handler.callback)
-			auth.GET("/token", nil)
+			auth.POST("/token", handler.refreshToken)
 		}
 	}
 }
