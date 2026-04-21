@@ -60,7 +60,7 @@ type (
 		ClientID     string `yaml:"client_id" env-required:"true"`
 		ClientSecret string `env:"CLIENT_SECRET" env-required:"true"`
 		IdpUrl       string `yaml:"idp_url" env-required:"true"`
-		RedirectUrl  string `yaml:"redirect_url" env-required:"true"`
+		RedirectUrl  string `yaml:"redirect_uri" env-required:"true"`
 	}
 
 	// Config is the structure for save service config
