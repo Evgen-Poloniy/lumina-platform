@@ -38,7 +38,7 @@ func (h *Handler) chat(c *gin.Context) {
 		return
 	}
 
-	answer, err := h.service.MakeRequestCtx(ctx, &req)
+	answer, err := h.llm.MakeRequestCtx(ctx, &req)
 	if err != nil {
 		c.Error(err)
 		return

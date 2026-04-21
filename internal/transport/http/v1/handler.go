@@ -7,14 +7,14 @@ import (
 
 // Handler
 type Handler struct {
-	service service.LLM
+	llm service.LLM
 	config  *config.AuthConfig
 }
 
 // NewHandler creates a new Handler with the given service
 func NewHandler(service service.LLM, config *config.AuthConfig) *Handler {
 	return &Handler{
-		service: service,
+		llm: service,
 		config:  config,
 	}
 }
