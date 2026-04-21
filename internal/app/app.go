@@ -74,9 +74,10 @@ func Run() {
 
 	// Initialize all layers: model, service, handler
 	gateway := gateway.NewGateway(client, logger)
-	service := service.NewLLMService(gateway, logger)
-	baseHandler := baseurl.NewHandler(service, &config.Info)
-	v1Handler := v1.NewHandler(service, &config.Auth)
+	llm := service.NewLLMService(gateway.LLM, logger)
+	auth := service.NewAuthService(gateway.Auth, logger)
+	baseHandler := baseurl.NewHandler(llm, &config.Info)
+	v1Handler := v1.NewHandler(llm, auth, &config.Auth)
 
 	router := baseurl.NewRouter(baseHandler, logger, &config.RateLimiter, &config.CORS)
 	v1.NewRouter(router, v1Handler, apiKeyHash)
