@@ -2,6 +2,8 @@ package config
 
 import (
 	"errors"
+	"log"
+	"strings"
 	"time"
 
 	"github.com/go-playground/validator/v10"
@@ -53,6 +55,13 @@ type (
 		MaxAge           time.Duration `yaml:"max_age" validate:"required,gte=1m,lte=24h"`
 	}
 
+	AuthConfig struct {
+		Realm       string `yaml:"realm" env-required:"true"`
+		ClientID    string `yaml:"client_id" env-required:"true"`
+		IdpUrl      string `yaml:"udp_url" env-required:"true"`
+		RedirectUrl string `yaml:"redirect_url" env-required:"true"`
+	}
+
 	// Config is the structure for save service config
 	Config struct {
 		Logger       LoggerConfig      `yaml:"logger"`
@@ -60,6 +69,7 @@ type (
 		RateLimiter  RateLimiterConfig `yaml:"rate_limiter"`
 		Info         APIInfo           `yaml:"info"`
 		CORS         CORSConfig        `yaml:"cors"`
+		Auth         AuthConfig        `yaml:"auth"`
 		APIKey       string            `env:"API_KEY" env-required:"true"`
 		LuminaAPIKey string            `env:"LUMINA_API_KEY" env-required:"true"`
 	}
@@ -75,6 +85,14 @@ func LoadConfig(path string) (Config, error) {
 	validate := validator.New()
 	if err := validate.Struct(config); err != nil {
 		return Config{}, err
+	}
+
+	if strings.Contains(config.Auth.IdpUrl, "http") {
+		log.Println("warning: identity provider is used unsecure protocol HTTP instead HTTPS")
+	}
+
+	if strings.Contains(config.Auth.RedirectUrl, "http") {
+		log.Println("warning: service is used unsecure protocol HTTP instead HTTPS")
 	}
 
 	if err := normalizeCORSConfig(&config.CORS); err != nil {
