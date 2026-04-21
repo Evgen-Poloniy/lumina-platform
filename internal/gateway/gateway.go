@@ -32,6 +32,7 @@ type Gateway struct {
 // NewGateway is the constructor for Gateway
 func NewGateway(client *lumina.Client, logger logger.Logger) *Gateway {
 	return &Gateway{
-		LLM: NewLLMGateway(client, logger),
+		LLM:  NewLLMGateway(client, logger),
+		Auth: NewKeycloakGateway(logger),
 	}
 }
