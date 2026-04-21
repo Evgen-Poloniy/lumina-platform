@@ -15,7 +15,7 @@ func NewRouter(router *gin.Engine, handler *Handler, apiKeyHash []byte) {
 		v1.POST("/chat", handler.chat)
 		auth := v1.Group("/auth")
 		{
-			auth.GET("/login", nil)
+			auth.GET("/login", handler.login)
 			auth.GET("/callback", nil)
 			auth.GET("/token", nil)
 		}
