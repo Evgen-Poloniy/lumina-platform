@@ -9,7 +9,7 @@ import (
 
 func (h *Handler) login(c *gin.Context) {
 	redirectUrl := fmt.Sprintf(
-		"%s?client_id=%s&response_type=code&scope=openid&redirect_uri=%s",
+		"%s/auth?client_id=%s&response_type=code&scope=openid&redirect_uri=%s",
 		h.config.IdpUrl,
 		h.config.ClientID,
 		h.config.RedirectUrl,
