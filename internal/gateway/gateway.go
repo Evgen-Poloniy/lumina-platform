@@ -21,6 +21,7 @@ type LLM interface {
 // Auth is the interface for interact with identity provider service
 type Auth interface {
 	ExchangeCodeForToken(code string, config *config.AuthConfig) (map[string]any, error)
+	RefreshToken(refreshToken string, config *config.AuthConfig) (*dto.TokenResponse, error)
 }
 
 // Gateway to API LLM and IdP
