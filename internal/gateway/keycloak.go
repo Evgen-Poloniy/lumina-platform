@@ -11,6 +11,7 @@ import (
 	"strings"
 )
 
+// KeycloakGateway is the implementation for interface Auth for Authentication IdP
 type KeycloakGateway struct {
 	client *http.Client
 	logger logger.Logger
