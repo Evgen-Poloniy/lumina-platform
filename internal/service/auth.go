@@ -1,10 +1,13 @@
 package service
 
 import (
+	"context"
 	"lumina-platform/internal/config"
 	"lumina-platform/internal/dto"
 	"lumina-platform/internal/gateway"
 	"lumina-platform/pkg/logger"
+
+	"golang.org/x/oauth2"
 )
 
 // Authentication service
@@ -22,8 +25,8 @@ func NewAuthService(auth gateway.Auth, logger logger.Logger) *AuthService {
 
 // ExchangeCodeForToken provide ability to exchange
 // temporal code from external IdP on internal application token
-func (a *AuthService) ExchangeCodeForToken(code string, config *config.AuthConfig) (map[string]any, error) {
-	return a.auth.ExchangeCodeForToken(code, config)
+func (a *AuthService) ExchangeCodeForToken(ctx context.Context, code string, opts ...oauth2.AuthCodeOption) (*oauth2.Token, error) {
+	return a.auth.ExchangeCodeForToken(ctx, code, opts...)
 }
 
 // RefreshToken provide ability to refresh access token

@@ -6,6 +6,8 @@ import (
 	"lumina-platform/internal/dto"
 	"lumina-platform/internal/gateway"
 	"lumina-platform/pkg/logger"
+
+	"golang.org/x/oauth2"
 )
 
 // LLL is the interface for interact with external LLM service
@@ -19,7 +21,7 @@ type LLM interface {
 
 // Auth is the interface for interact with identity provider service
 type Auth interface {
-	ExchangeCodeForToken(code string, config *config.AuthConfig) (map[string]any, error)
+	ExchangeCodeForToken(ctx context.Context, code string, opts ...oauth2.AuthCodeOption) (*oauth2.Token, error)
 	RefreshToken(refreshToken string, config *config.AuthConfig) (*dto.TokenResponse, error)
 }
 
