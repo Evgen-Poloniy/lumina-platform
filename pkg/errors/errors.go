@@ -15,8 +15,11 @@ func (e *AppError) Error() string {
 
 // Authentication errors
 var (
-	ErrMissingAPIKey = errors.New("missing API key")
-	ErrInvalidAPIKey = errors.New("invalid API key")
+	ErrMissingAPIKey        = errors.New("missing API key")
+	ErrInvalidAPIKey        = errors.New("invalid API key")
+	ErrQueryCode            = errors.New("query parameter 'code' is required")
+	ErrQueryState           = errors.New("query parameter 'state' is required")
+	ErrMissingSessionCookie = errors.New("missing session cookies")
 )
 
 // Rate limit error
