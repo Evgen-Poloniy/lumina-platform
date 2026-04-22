@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"lumina-platform/internal/config"
@@ -10,64 +11,36 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+
+	"golang.org/x/oauth2"
 )
 
 // KeycloakGateway is the implementation for interface Auth for Authentication IdP
 type KeycloakGateway struct {
-	client *http.Client
-	logger logger.Logger
+	oauthConfig *oauth2.Config
+	client      *http.Client
+	logger      logger.Logger
 }
 
-func NewKeycloakGateway(logger logger.Logger) *KeycloakGateway {
+func NewKeycloakGateway(oauthConfig *oauth2.Config, logger logger.Logger) *KeycloakGateway {
 	return &KeycloakGateway{
-		client: &http.Client{},
-		logger: logger,
+		oauthConfig: oauthConfig,
+		client:      &http.Client{},
+		logger:      logger,
 	}
 }
 
-func (kc *KeycloakGateway) ExchangeCodeForToken(code string, config *config.AuthConfig) (map[string]any, error) {
-	data := url.Values{}
-	data.Set("grant_type", "authorization_code")
-	data.Set("client_id", config.ClientID)
-	data.Set("client_secret", config.ClientSecret)
-	data.Set("code", code)
-	data.Set("redirect_uri", config.RedirectUrl)
-
-	req, err := http.NewRequest(
-		"POST",
-		config.RedirectUrl+"/token",
-		strings.NewReader(data.Encode()),
-	)
+func (kc *KeycloakGateway) ExchangeCodeForToken(ctx context.Context, code string, opts ...oauth2.AuthCodeOption) (*oauth2.Token, error) {
+	token, err := kc.oauthConfig.Exchange(ctx, code, opts...)
 	if err != nil {
 		return nil, &errs.AppError{
 			StatusCode: http.StatusInternalServerError,
 			Code:       "SERVER_ERROR",
-			Message:    fmt.Sprintf("failed to create request: %v", err),
+			Message:    errs.ErrFailedToExchangeToken.Error(),
 		}
 	}
 
-	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-
-	resp, err := kc.client.Do(req)
-	if err != nil {
-		return nil, &errs.AppError{
-			StatusCode: http.StatusServiceUnavailable,
-			Code:       "SERVICE_UNAVAILABLE",
-			Message:    fmt.Sprintf("cannot reach external service: %v", err),
-		}
-	}
-	defer resp.Body.Close()
-
-	var result map[string]any
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return nil, &errs.AppError{
-			StatusCode: http.StatusInternalServerError,
-			Code:       "DESERIALIZATION_ERROR",
-			Message:    fmt.Sprintf("decode error: %v", err),
-		}
-	}
-
-	return result, nil
+	return token, nil
 }
 
 func (kc *KeycloakGateway) RefreshToken(refreshToken string, config *config.AuthConfig) (*dto.TokenResponse, error) {
@@ -79,7 +52,12 @@ func (kc *KeycloakGateway) RefreshToken(refreshToken string, config *config.Auth
 
 	req, err := http.NewRequest(
 		"POST",
-		config.IdpUrl+"/token",
+		fmt.Sprintf(
+			"%s/realms/%s/protocol/%s/token",
+			config.BaseUrl,
+			config.Realm,
+			config.Protocol,
+		),
 		strings.NewReader(data.Encode()),
 	)
 	if err != nil {
