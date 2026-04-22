@@ -2,7 +2,6 @@ package service
 
 import (
 	"context"
-	"lumina-platform/internal/config"
 	"lumina-platform/internal/dto"
 	"lumina-platform/internal/gateway"
 	"lumina-platform/pkg/logger"
@@ -20,19 +19,19 @@ type LLM interface {
 }
 
 // Auth is the interface for interact with identity provider service
-type Auth interface {
-	ExchangeCodeForToken(ctx context.Context, code string, opts ...oauth2.AuthCodeOption) (*oauth2.Token, error)
-	RefreshToken(refreshToken string, config *config.AuthConfig) (*dto.TokenResponse, error)
+type OAuth2 interface {
+	ExchangeCodeForToken(ctx context.Context, code string, verifire string) (*dto.OAuth2Token, error)
+	RefreshToken(ctx context.Context, refreshToken string) (*dto.OAuth2Token, error)
 }
 
 type Service struct {
 	LLM
-	Auth
+	OAuth2
 }
 
-func NewService(llm gateway.LLM, auth gateway.Auth, logger logger.Logger) *Service {
+func NewService(llm gateway.LLM, auth gateway.OAuth2, authConfig *oauth2.Config, logger logger.Logger) *Service {
 	return &Service{
-		LLM:  NewLLMService(llm, logger),
-		Auth: NewAuthService(auth, logger),
+		LLM:    NewLLMService(llm, logger),
+		OAuth2: NewAuthService(auth, authConfig, logger),
 	}
 }

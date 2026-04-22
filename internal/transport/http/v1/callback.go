@@ -8,7 +8,6 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"golang.org/x/oauth2"
 )
 
 func (h *Handler) callback(c *gin.Context) {
@@ -47,7 +46,7 @@ func (h *Handler) callback(c *gin.Context) {
 	c.SetCookie("oauth_state", state, 300, "-", "", false, true)
 	c.SetCookie("pkce_verifier", verifire, 300, "-1", "", false, true)
 
-	token, err := h.auth.ExchangeCodeForToken(c.Request.Context(), code, oauth2.VerifierOption(verifire))
+	token, err := h.auth.ExchangeCodeForToken(c.Request.Context(), code, verifire)
 	if err != nil {
 		c.Error(err)
 		return

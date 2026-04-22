@@ -19,13 +19,13 @@ func (h *Handler) refreshToken(c *gin.Context) {
 		return
 	}
 
-	tokenResp, err := h.auth.RefreshToken(refreshToken.RefreshToken, h.config)
+	token, err := h.auth.RefreshToken(c.Request.Context(), refreshToken.RefreshToken)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
 	c.JSON(http.StatusOK, dto.DataResponse{
-		Data: tokenResp,
+		Data: token,
 	})
 }

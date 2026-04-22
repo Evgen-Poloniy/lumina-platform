@@ -2,7 +2,6 @@ package gateway
 
 import (
 	"context"
-	"lumina-platform/internal/config"
 	"lumina-platform/internal/dto"
 	"lumina-platform/pkg/logger"
 
@@ -20,21 +19,21 @@ type LLM interface {
 }
 
 // Auth is the interface for interact with identity provider service
-type Auth interface {
+type OAuth2 interface {
 	ExchangeCodeForToken(ctx context.Context, code string, opts ...oauth2.AuthCodeOption) (*oauth2.Token, error)
-	RefreshToken(refreshToken string, config *config.AuthConfig) (*dto.TokenResponse, error)
+	RefreshToken(ctx context.Context, refreshToken string) (*oauth2.Token, error)
 }
 
 // Gateway to API LLM and IdP
 type Gateway struct {
 	LLM
-	Auth
+	OAuth2
 }
 
 // NewGateway is the constructor for Gateway
 func NewGateway(client *lumina.Client, authConfig *oauth2.Config, logger logger.Logger) *Gateway {
 	return &Gateway{
-		LLM:  NewLLMGateway(client, logger),
-		Auth: NewKeycloakGateway(authConfig, logger),
+		LLM:    NewLLMGateway(client, logger),
+		OAuth2: NewKeycloakGateway(authConfig, logger),
 	}
 }

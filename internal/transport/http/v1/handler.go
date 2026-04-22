@@ -9,12 +9,12 @@ import (
 // Handler
 type Handler struct {
 	llm         service.LLM
-	auth        service.Auth
+	auth        service.OAuth2
 	oauthConfig *oauth2.Config
 }
 
 // NewHandler creates a new Handler with the given service
-func NewHandler(llm service.LLM, auth service.Auth, authConfig *oauth2.Config) *Handler {
+func NewHandler(llm service.LLM, auth service.OAuth2, authConfig *oauth2.Config) *Handler {
 	return &Handler{
 		llm:         llm,
 		auth:        auth,
