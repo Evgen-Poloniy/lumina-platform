@@ -1,32 +1,59 @@
 package v1
 
 import (
+	// "lumina-platform/internal/dto"
+
 	"lumina-platform/internal/dto"
+	errs "lumina-platform/pkg/errors"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"golang.org/x/oauth2"
 )
 
 func (h *Handler) callback(c *gin.Context) {
 	code := c.Query("code")
+	if code == "" {
+		c.Error(&errs.AppError{
+			StatusCode: http.StatusBadRequest,
+			Code:       "BAD_REQUEST",
+			Message:    errs.ErrQueryCode.Error(),
+		})
+		return
+	}
 
-	tokenResp, err := h.auth.ExchangeCodeForToken(code, h.config)
+	qyeryState := c.Query("state")
+	if qyeryState == "" {
+		c.Error(&errs.AppError{
+			StatusCode: http.StatusBadRequest,
+			Code:       "BAD_REQUEST",
+			Message:    errs.ErrQueryState.Error(),
+		})
+		return
+	}
+
+	state, errState := c.Cookie("oauth_state")
+	verifire, errVerifire := c.Cookie("pkce_verifier")
+
+	if errState != nil || errVerifire != nil {
+		c.Error(&errs.AppError{
+			StatusCode: http.StatusBadRequest,
+			Code:       "BAD_REQUEST",
+			Message:    errs.ErrMissingSessionCookie.Error(),
+		})
+		return
+	}
+
+	c.SetCookie("oauth_state", state, 300, "-", "", false, true)
+	c.SetCookie("pkce_verifier", verifire, 300, "-1", "", false, true)
+
+	token, err := h.auth.ExchangeCodeForToken(c.Request.Context(), code, oauth2.VerifierOption(verifire))
 	if err != nil {
 		c.Error(err)
 		return
 	}
 
 	c.JSON(http.StatusOK, dto.DataResponse{
-		Data: dto.TokenResponse{
-			AccessToken:      tokenResp["access_token"].(string),
-			ExpiresIn:        int(tokenResp["expires_in"].(float64)),
-			RefreshExpiresIn: int(tokenResp["refresh_expires_in"].(float64)),
-			RefreshToken:     tokenResp["refresh_token"].(string),
-			TokenType:        tokenResp["token_type"].(string),
-			IDToken:          tokenResp["id_token"].(string),
-			NotBeforePolicy:  int(tokenResp["not-before-policy"].(float64)),
-			SessionState:     tokenResp["session_state"].(string),
-			Scope:            tokenResp["scope"].(string),
-		},
+		Data: token,
 	})
 }
