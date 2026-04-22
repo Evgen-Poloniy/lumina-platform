@@ -22,6 +22,7 @@ var (
 	ErrMissingSessionCookie  = errors.New("missing session cookies")
 	ErrFailedToExchangeToken = errors.New("failed to exchange token")
 	ErrFailedToRefreshToken  = errors.New("failed to refresh token")
+	ErrStateMismatch         = errors.New("state mismatch")
 )
 
 // Rate limit error
