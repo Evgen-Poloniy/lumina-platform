@@ -26,8 +26,6 @@ import (
 // @Security     ApiKeyAuth
 // @Router       /api/v1/chat [post]
 func (h *Handler) chat(c *gin.Context) {
-	ctx := c.Request.Context()
-
 	var req dto.Question
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.Error(&errs.AppError{
@@ -38,7 +36,7 @@ func (h *Handler) chat(c *gin.Context) {
 		return
 	}
 
-	answer, err := h.llm.MakeRequestCtx(ctx, &req)
+	answer, err := h.llm.MakeRequestCtx(c.Request.Context(), &req)
 	if err != nil {
 		c.Error(err)
 		return
