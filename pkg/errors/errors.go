@@ -21,6 +21,7 @@ var (
 	ErrQueryState            = errors.New("query parameter 'state' is required")
 	ErrMissingSessionCookie  = errors.New("missing session cookies")
 	ErrFailedToExchangeToken = errors.New("failed to exchange token")
+	ErrFailedToRefreshToken  = errors.New("failed to refresh token")
 )
 
 // Rate limit error
