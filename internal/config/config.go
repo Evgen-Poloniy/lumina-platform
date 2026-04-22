@@ -56,10 +56,11 @@ type (
 	}
 
 	AuthConfig struct {
+		BaseUrl      string `yaml:"base_url" env-required:"true"`
 		Realm        string `yaml:"realm" env-required:"true"`
+		Protocol     string `yaml:"protocol" env-required:"true"`
 		ClientID     string `yaml:"client_id" env-required:"true"`
 		ClientSecret string `env:"CLIENT_SECRET" env-required:"true"`
-		IdpUrl       string `yaml:"idp_url" env-required:"true"`
 		RedirectUrl  string `yaml:"redirect_uri" env-required:"true"`
 	}
 
@@ -88,7 +89,7 @@ func LoadConfig(path string) (Config, error) {
 		return Config{}, err
 	}
 
-	if strings.Contains(config.Auth.IdpUrl, "http") {
+	if strings.Contains(config.Auth.BaseUrl, "http") {
 		log.Println("warning: identity provider is used unsecure protocol HTTP instead HTTPS")
 	}
 
