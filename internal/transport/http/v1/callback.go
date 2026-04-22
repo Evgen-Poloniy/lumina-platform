@@ -43,6 +43,15 @@ func (h *Handler) callback(c *gin.Context) {
 		return
 	}
 
+	if qyeryState != state {
+		c.Error(&errs.AppError{
+			StatusCode: http.StatusBadRequest,
+			Code:       "BAD_REQUEST",
+			Message:    errs.ErrStateMismatch.Error(),
+		})
+		return
+	}
+
 	c.SetCookie("oauth_state", state, 300, "-", "", false, true)
 	c.SetCookie("pkce_verifier", verifire, 300, "-1", "", false, true)
 
