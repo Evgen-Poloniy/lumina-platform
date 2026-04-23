@@ -2,8 +2,9 @@ package config
 
 import (
 	"errors"
+	"fmt"
 	"log"
-	"strings"
+	"net/url"
 	"time"
 
 	"github.com/go-playground/validator/v10"
@@ -89,11 +90,21 @@ func LoadConfig(path string) (Config, error) {
 		return Config{}, err
 	}
 
-	if strings.Contains(config.Auth.BaseUrl, "http") {
+	idpUrl, err := url.Parse(config.Auth.BaseUrl)
+	if err != nil {
+		return Config{}, fmt.Errorf("failed to determine protocol: %w", err)
+	}
+
+	if idpUrl.Scheme == "http" {
 		log.Println("warning: identity provider is used unsecure protocol HTTP instead HTTPS")
 	}
 
-	if strings.Contains(config.Auth.RedirectUrl, "http") {
+	apiUrl, err := url.Parse(config.Auth.RedirectUrl)
+	if err != nil {
+		return Config{}, fmt.Errorf("failed to determine protocol: %w", err)
+	}
+
+	if apiUrl.Scheme == "http" {
 		log.Println("warning: service is used unsecure protocol HTTP instead HTTPS")
 	}
 
