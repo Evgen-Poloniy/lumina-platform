@@ -10,7 +10,7 @@ import (
 
 // OAuth2 is used for rotation of hashes at PKCE security protocol
 type OAuth2 interface {
-	Write(ctx context.Context, key string, value any, expiration time.Duration) error
+	Write(ctx context.Context, key string, value interface{}, expiration time.Duration) error
 	Read(ctx context.Context, key string) (string, error)
 }
 

@@ -25,8 +25,8 @@ func NewRedisOAuth2Cache(client *redis.Client, logger logger.Logger) *RedisOAuth
 }
 
 // Write provides writing value to cache by key
-func (r *RedisOAuth2Cache) Write(ctx context.Context, key string, value any, expiration time.Duration) error {
-	err := r.client.Set(ctx, key, value, expiration)
+func (r *RedisOAuth2Cache) Write(ctx context.Context, key string, value interface{}, expiration time.Duration) error {
+	err := r.client.Set(ctx, key, value, expiration).Err()
 	if err != nil {
 		return &errs.AppError{
 			StatusCode: http.StatusInternalServerError,
@@ -55,7 +55,6 @@ func (r *RedisOAuth2Cache) Read(ctx context.Context, key string) (string, error)
 			Code:       "SERVER_ERROR",
 			Message:    err.Error(),
 		}
-
 	}
 
 	if _, err := r.client.Del(ctx, key).Result(); err != nil {
