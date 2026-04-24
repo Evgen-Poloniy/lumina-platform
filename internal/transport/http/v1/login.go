@@ -10,6 +10,7 @@ import (
 )
 
 func (h *Handler) login(c *gin.Context) {
+	// Generate state for defense from CSRF attacks
 	state, err := pkce.GenerateVerifier()
 	if err != nil {
 		c.Error(&errs.AppError{
@@ -20,7 +21,8 @@ func (h *Handler) login(c *gin.Context) {
 		return
 	}
 
-	verifire, err := pkce.GenerateVerifier()
+	// Generate verifier for prove ownership
+	verifier, err := pkce.GenerateVerifier()
 	if err != nil {
 		c.Error(&errs.AppError{
 			StatusCode: http.StatusInternalServerError,
@@ -30,11 +32,16 @@ func (h *Handler) login(c *gin.Context) {
 		return
 	}
 
-	challenge := pkce.GenerateChallenge(verifire)
+	// Generate challenge for link verifier to user
+	challenge := pkce.GenerateChallenge(verifier)
 
-	c.SetCookie("oauth_state", state, 300, "/", "", false, true)
-	c.SetCookie("pkce_verifier", verifire, 300, "/", "", false, true)
+	// Save verifier into cache
+	if err := h.auth.SaveVerifier(c.Request.Context(), state, verifier); err != nil {
+		c.Error(err)
+		return
+	}
 
+	// Redirect to Keycloak
 	redirectUrl := h.oauthConfig.AuthCodeURL(
 		state,
 		oauth2.SetAuthURLParam("code_challenge", challenge),

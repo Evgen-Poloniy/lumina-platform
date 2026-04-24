@@ -11,6 +11,7 @@ import (
 )
 
 func (h *Handler) callback(c *gin.Context) {
+	// Read temporal code for exchange it for token at the next step
 	code := c.Query("code")
 	if code == "" {
 		c.Error(&errs.AppError{
@@ -21,8 +22,9 @@ func (h *Handler) callback(c *gin.Context) {
 		return
 	}
 
-	qyeryState := c.Query("state")
-	if qyeryState == "" {
+	// Read state from external IdP
+	state := c.Query("state")
+	if state == "" {
 		c.Error(&errs.AppError{
 			StatusCode: http.StatusBadRequest,
 			Code:       "BAD_REQUEST",
@@ -31,31 +33,15 @@ func (h *Handler) callback(c *gin.Context) {
 		return
 	}
 
-	state, errState := c.Cookie("oauth_state")
-	verifire, errVerifire := c.Cookie("pkce_verifier")
-
-	if errState != nil || errVerifire != nil {
-		c.Error(&errs.AppError{
-			StatusCode: http.StatusBadRequest,
-			Code:       "BAD_REQUEST",
-			Message:    errs.ErrMissingSessionCookie.Error(),
-		})
+	// Read verifier from cache by state
+	verifier, err := h.auth.GetVerifier(c.Request.Context(), state)
+	if err != nil {
+		c.Error(err)
 		return
 	}
 
-	if qyeryState != state {
-		c.Error(&errs.AppError{
-			StatusCode: http.StatusBadRequest,
-			Code:       "BAD_REQUEST",
-			Message:    errs.ErrStateMismatch.Error(),
-		})
-		return
-	}
-
-	c.SetCookie("oauth_state", state, 300, "-", "", false, true)
-	c.SetCookie("pkce_verifier", verifire, 300, "-1", "", false, true)
-
-	token, err := h.auth.ExchangeCodeForToken(c.Request.Context(), code, verifire)
+	// Exchange temporal code for token
+	token, err := h.auth.ExchangeCodeForToken(c.Request.Context(), code, verifier)
 	if err != nil {
 		c.Error(err)
 		return
