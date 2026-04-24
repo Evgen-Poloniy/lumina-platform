@@ -65,6 +65,15 @@ type (
 		RedirectUrl  string `yaml:"redirect_uri" env-required:"true"`
 	}
 
+	CacheConfig struct {
+		Host         string        `env:"REDIS_HOST" env-required:"true"`
+		Port         string        `env:"REDIS_PORT" env-required:"true"`
+		Password     string        `env:"REDIS_PASSWORD" env-required:"true"`
+		DialTimeout  time.Duration `yaml:"dial_timeout" env-default:"1s" validate:"gte=10ms,lte=5s"`
+		ReadTimeout  time.Duration `yaml:"read_timeout" env-default:"1s" validate:"gte=10ms,lte=5s"`
+		WriteTimeout time.Duration `yaml:"write_timeout" env-default:"1s" validate:"gte=10ms,lte=5s"`
+	}
+
 	// Config is the structure for save service config
 	Config struct {
 		Logger       LoggerConfig      `yaml:"logger"`
@@ -75,6 +84,7 @@ type (
 		Auth         AuthConfig        `yaml:"auth"`
 		APIKey       string            `env:"API_KEY" env-required:"true"`
 		LuminaAPIKey string            `env:"LUMINA_API_KEY" env-required:"true"`
+		Cache        CacheConfig       `yaml:"cache"`
 	}
 )
 
