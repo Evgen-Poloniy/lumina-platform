@@ -27,5 +27,9 @@ var (
 	ErrWrongAuthHeaderFormat = errors.New("authorization header format must be Bearer {token}")
 )
 
-// Rate limit error
-var ErrRatelimit = errors.New("rate limit exceeded")
+// Rate limit errors
+var ErrRateLimitInternal = errors.New("rate limit error")
+var ErrRateLimit = errors.New("rate limit exceeded")
+
+// Cache errors
+var ErrCacheMiss = errors.New("cache does not contain required value")
