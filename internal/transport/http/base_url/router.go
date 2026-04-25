@@ -19,11 +19,16 @@ func NewRouter(
 	logger logger.Logger,
 	rateLimiterConfig *config.RateLimiterConfig,
 	corsConfig *config.CORSConfig,
+	trustedProxies []string,
 ) *gin.Engine {
 	gin.SetMode(gin.ReleaseMode)
 
 	router := gin.New()
 	router.HandleMethodNotAllowed = true
+
+	if err := router.SetTrustedProxies(trustedProxies); err != nil {
+		logger.Errorf("error while set trusted proxies: %v", err)
+	}
 
 	router.Use(
 		gin.Recovery(),

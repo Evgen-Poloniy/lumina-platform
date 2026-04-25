@@ -44,6 +44,11 @@ cors:
     - POST
   max_age: 24h
 
+# Trusted proxies
+trusted_proxies:
+  - 127.0.0.1
+  - ::1
+
 # Authentication
 auth:
   base_url: http://localhost:4000

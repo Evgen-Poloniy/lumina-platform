@@ -76,15 +76,16 @@ type (
 
 	// Config is the structure for save service config
 	Config struct {
-		Logger       LoggerConfig      `yaml:"logger"`
-		Server       ServerConfig      `yaml:"server"`
-		RateLimiter  RateLimiterConfig `yaml:"rate_limiter"`
-		Info         APIInfo           `yaml:"info"`
-		CORS         CORSConfig        `yaml:"cors"`
-		Auth         AuthConfig        `yaml:"auth"`
-		APIKey       string            `env:"API_KEY" env-required:"true"`
-		LuminaAPIKey string            `env:"LUMINA_API_KEY" env-required:"true"`
-		Cache        CacheConfig       `yaml:"cache"`
+		Logger         LoggerConfig      `yaml:"logger"`
+		Server         ServerConfig      `yaml:"server"`
+		RateLimiter    RateLimiterConfig `yaml:"rate_limiter"`
+		Info           APIInfo           `yaml:"info"`
+		CORS           CORSConfig        `yaml:"cors"`
+		Auth           AuthConfig        `yaml:"auth"`
+		APIKey         string            `env:"API_KEY" env-required:"true"`
+		LuminaAPIKey   string            `env:"LUMINA_API_KEY" env-required:"true"`
+		Cache          CacheConfig       `yaml:"cache"`
+		TrustedProxies []string          `yaml:"trusted_proxies"`
 	}
 )
 
