@@ -2,6 +2,7 @@ package cache
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	errs "lumina-platform/pkg/errors"
 	"lumina-platform/pkg/logger"
@@ -12,20 +13,20 @@ import (
 )
 
 // RedisOAuth2Cache is the implementation of interface OAuth2
-type RedisOAuth2Cache struct {
+type RedisCache struct {
 	client *redis.Client
 	logger logger.Logger
 }
 
-func NewRedisOAuth2Cache(client *redis.Client, logger logger.Logger) *RedisOAuth2Cache {
-	return &RedisOAuth2Cache{
+func NewRedisOAuth2Cache(client *redis.Client, logger logger.Logger) *RedisCache {
+	return &RedisCache{
 		client: client,
 		logger: logger,
 	}
 }
 
 // Write provides writing value to cache by key
-func (r *RedisOAuth2Cache) Write(ctx context.Context, key string, value interface{}, expiration time.Duration) error {
+func (r *RedisCache) Write(ctx context.Context, key string, value interface{}, expiration time.Duration) error {
 	err := r.client.Set(ctx, key, value, expiration).Err()
 	if err != nil {
 		return &errs.AppError{
@@ -39,15 +40,11 @@ func (r *RedisOAuth2Cache) Write(ctx context.Context, key string, value interfac
 }
 
 // Read provides reading value from cache by key
-func (r *RedisOAuth2Cache) Read(ctx context.Context, key string) (string, error) {
+func (r *RedisCache) Read(ctx context.Context, key string) (string, error) {
 	value, err := r.client.Get(ctx, key).Result()
 	if err != nil {
-		if err == redis.Nil {
-			return "", &errs.AppError{
-				StatusCode: http.StatusInternalServerError,
-				Code:       "SERVER_ERROR",
-				Message:    "cache does not contain required value",
-			}
+		if errors.Is(err, errs.ErrCacheMiss) {
+			return "", errs.ErrCacheMiss
 		}
 
 		return "", &errs.AppError{
