@@ -36,7 +36,7 @@ type (
 		RequestsPerSecond rate.Limit    `yaml:"req_per_sec" env-default:"1" validate:"gte=1,lte=10"`
 		BurstSize         int           `yaml:"burst_size" env-default:"5" validate:"gte=1,lte=10"`
 		ClientTTL         time.Duration `yaml:"client_ttl" env-default:"3m" validate:"gte=1m,lte=5m"`
-		CleanupInterval   time.Duration `yaml:"cleanup_interval" env-default:"1m" validate:"gte=10s,lte=3m"`
+		UseXForwardedFor  bool          `yaml:"use_x_forwarded_for"`
 	}
 
 	// APIInfo includes information about service by URL '/'

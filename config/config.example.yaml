@@ -18,7 +18,7 @@ rate_limitter:
   req_per_sec: 1
   burst_size: 5
   client_ttl: 3m
-  cleanup_interval: 1m
+  use_x_forwarded_for: false
 
 # API information
 info:
