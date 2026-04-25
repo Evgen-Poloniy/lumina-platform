@@ -57,13 +57,5 @@ func (r *RedisOAuth2Cache) Read(ctx context.Context, key string) (string, error)
 		}
 	}
 
-	if _, err := r.client.Del(ctx, key).Result(); err != nil {
-		return "", &errs.AppError{
-			StatusCode: http.StatusInternalServerError,
-			Code:       "SERVER_ERROR",
-			Message:    err.Error(),
-		}
-	}
-
 	return value, nil
 }
