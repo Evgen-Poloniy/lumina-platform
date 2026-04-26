@@ -5,12 +5,14 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"lumina-platform/internal/cache"
 	"lumina-platform/internal/config"
 	"lumina-platform/internal/gateway"
 	httpserver "lumina-platform/internal/server/http"
 	"lumina-platform/internal/service"
 	baseurl "lumina-platform/internal/transport/http/base_url"
 	v1 "lumina-platform/internal/transport/http/v1"
+	"lumina-platform/pkg/database"
 	"lumina-platform/pkg/logger"
 	"net/http"
 	"os"
@@ -20,6 +22,7 @@ import (
 
 	"github.com/nexula-rg/go-lumina"
 	"golang.org/x/crypto/bcrypt"
+	"golang.org/x/oauth2"
 
 	_ "lumina-platform/docs"
 )
@@ -45,10 +48,12 @@ func Run() {
 		log.Fatalf("error when loading config: %v", err)
 	}
 
-	apiKeyHash, err := bcrypt.GenerateFromPassword([]byte(config.APIKey), bcrypt.DefaultCost)
+	apiKeyHash, err := bcrypt.GenerateFromPassword([]byte(config.Auth.APIKey), bcrypt.DefaultCost)
 	if err != nil {
 		log.Fatalf("error when generation API_KEY hash: %v", err)
 	}
+
+	config.Auth.APIKeyHash = apiKeyHash
 
 	loggerConfig := logger.Config{
 		Level:  config.Logger.Level,
@@ -67,20 +72,39 @@ func Run() {
 		}
 	}()
 
-	client, err := lumina.NewClient(config.LuminaAPIKey)
+	rdb, err := database.NewRedisClient(&config.Cache)
 	if err != nil {
-		logger.Fatal(err.Error())
+		logger.Fatalf("error: %v", err)
+	}
+
+	lumina, err := lumina.NewClient(config.Auth.LuminaAPIKey)
+	if err != nil {
+		// logger.Fatalf("error: %v", err)
+	}
+
+	authConfig := &oauth2.Config{
+		ClientID:     config.Auth.ClientID,
+		ClientSecret: config.Auth.ClientSecret,
+		Endpoint: oauth2.Endpoint{
+			AuthURL:   config.Auth.BaseUrl + "/realms/" + config.Auth.Realm + "/protocol/" + config.Auth.Protocol + "/auth",
+			TokenURL:  config.Auth.BaseUrl + "/realms/" + config.Auth.Realm + "/protocol/" + config.Auth.Protocol + "/token",
+			AuthStyle: oauth2.AuthStyleInParams,
+		},
+		RedirectURL: config.Auth.RedirectUrl,
+		Scopes:      []string{"openid", "profile", "email"},
 	}
 
 	// Initialize all layers: model, service, handler
-	gateway := gateway.NewGateway(client, logger)
+	cache := cache.NewCache(rdb, logger)
+	gateway := gateway.NewGateway(lumina, authConfig, logger)
 	llm := service.NewLLMService(gateway.LLM, logger)
-	auth := service.NewAuthService(gateway.Auth, logger)
-	baseHandler := baseurl.NewHandler(llm, &config.Info)
-	v1Handler := v1.NewHandler(llm, auth, &config.Auth)
+	auth := service.NewAuthService(gateway.OAuth2, cache.Cacher, authConfig, logger)
+	rate := service.NewRateLimitService(cache, config.RateLimiter.ClientTTL, logger)
+	baseHandler := baseurl.NewHandler(llm, rate, &config)
+	v1Handler := v1.NewHandler(llm, auth, authConfig, &config, logger)
 
-	router := baseurl.NewRouter(baseHandler, logger, &config.RateLimiter, &config.CORS)
-	v1.NewRouter(router, v1Handler, apiKeyHash)
+	router := baseurl.NewRouter(baseHandler, logger)
+	v1.NewRouter(router, v1Handler)
 
 	// Initialize server
 	server := httpserver.NewServer(&config.Server, router)

@@ -6,18 +6,16 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
-
-	"lumina-platform/pkg/logger"
 )
 
-func Logger(logger logger.Logger) gin.HandlerFunc {
+func (m *Middleware) Logger() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var statusCode int
 		var code string
 
 		id := uuid.New().String()
 
-		entry := logger.WithFields(map[string]interface{}{
+		entry := m.logger.WithFields(map[string]interface{}{
 			"id":     id,
 			"method": c.Request.Method,
 			"path":   c.Request.URL.Path,
@@ -62,7 +60,7 @@ func Logger(logger logger.Logger) gin.HandlerFunc {
 		latency := time.Since(start)
 		statusCode = c.Writer.Status()
 
-		entry = logger.WithFields(map[string]interface{}{
+		entry = m.logger.WithFields(map[string]interface{}{
 			"id":          id,
 			"status_code": statusCode,
 			"method":      c.Request.Method,

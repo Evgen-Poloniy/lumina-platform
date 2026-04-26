@@ -10,7 +10,7 @@ import (
 	"github.com/nexula-rg/go-lumina"
 )
 
-func ErrorHandler() gin.HandlerFunc {
+func (m *Middleware) ErrorHandler() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if len(c.Errors) > 0 {
 			err := c.Errors.Last().Err
@@ -48,12 +48,6 @@ func ErrorHandler() gin.HandlerFunc {
 		} else if appError, ok := errors.AsType[*errs.AppError](err); ok {
 			statusCode = appError.StatusCode
 			code = appError.Code
-		} else if errors.Is(err, errs.ErrMissingAPIKey) {
-			statusCode = http.StatusUnauthorized
-			code = "MISSING_API_KEY"
-		} else if errors.Is(err, errs.ErrInvalidAPIKey) {
-			statusCode = http.StatusUnauthorized
-			code = "INVALID_API_KEY"
 		} else if c.Writer.Status() == http.StatusNotFound {
 			statusCode = http.StatusNotFound
 			code = "NOT_FOUND"

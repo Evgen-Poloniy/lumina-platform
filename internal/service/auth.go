@@ -14,12 +14,12 @@ import (
 // Authentication service
 type AuthService struct {
 	auth       gateway.OAuth2
-	cache      cache.OAuth2
+	cache      cache.Cacher
 	authConfig *oauth2.Config
 	logger     logger.Logger
 }
 
-func NewAuthService(auth gateway.OAuth2, cache cache.OAuth2, authConfig *oauth2.Config, logger logger.Logger) *AuthService {
+func NewAuthService(auth gateway.OAuth2, cache cache.Cacher, authConfig *oauth2.Config, logger logger.Logger) *AuthService {
 	return &AuthService{
 		auth:       auth,
 		cache:      cache,

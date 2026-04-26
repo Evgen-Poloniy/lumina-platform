@@ -19,12 +19,13 @@ var (
 	ErrInvalidAPIKey         = errors.New("invalid API key")
 	ErrQueryCode             = errors.New("query parameter 'code' is required")
 	ErrQueryState            = errors.New("query parameter 'state' is required")
-	ErrMissingSessionCookie  = errors.New("missing session cookies")
 	ErrFailedToExchangeToken = errors.New("failed to exchange token")
 	ErrFailedToRefreshToken  = errors.New("failed to refresh token")
 	ErrStateMismatch         = errors.New("state mismatch")
 	ErrMissingAuthHeader     = errors.New("authorization header is required")
 	ErrWrongAuthHeaderFormat = errors.New("authorization header format must be Bearer {token}")
+	ErrInvalidToken          = errors.New("invalid token")
+	ErrInvalidTokenClaims    = errors.New("invalid token claims")
 )
 
 // Rate limit errors

@@ -3,6 +3,7 @@ package v1
 import (
 	// "lumina-platform/internal/dto"
 
+	"errors"
 	"lumina-platform/internal/dto"
 	errs "lumina-platform/pkg/errors"
 	"net/http"
@@ -11,6 +12,10 @@ import (
 )
 
 func (h *Handler) callback(c *gin.Context) {
+	if c.Request.URL.Path == "path=/favicon.ico" {
+		return
+	}
+
 	// Read temporal code for exchange it for token at the next step
 	code := c.Query("code")
 	if code == "" {
@@ -36,6 +41,15 @@ func (h *Handler) callback(c *gin.Context) {
 	// Read verifier from cache by state
 	verifier, err := h.auth.GetVerifier(c.Request.Context(), state)
 	if err != nil {
+		if errors.Is(err, errs.ErrCacheMiss) {
+			c.Error(&errs.AppError{
+				StatusCode: http.StatusInternalServerError,
+				Code:       "SERVER_ERROR",
+				Message:    "cache does not contain required value",
+			})
+			return
+		}
+
 		c.Error(err)
 		return
 	}

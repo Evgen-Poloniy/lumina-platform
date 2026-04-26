@@ -27,12 +27,18 @@ type OAuth2 interface {
 	GetVerifier(ctx context.Context, state string) (string, error)
 }
 
+// RateLimiter is used for checking rate limiter
+type RateLimiter interface {
+	GetClientRate(ctx context.Context, ip string) (int, error)
+	SetClientRate(ctx context.Context, ip string, rate int) error
+}
+
 type Service struct {
 	LLM
 	OAuth2
 }
 
-func NewService(llm gateway.LLM, auth gateway.OAuth2, cache cache.OAuth2, authConfig *oauth2.Config, logger logger.Logger) *Service {
+func NewService(llm gateway.LLM, auth gateway.OAuth2, cache cache.Cacher, authConfig *oauth2.Config, logger logger.Logger) *Service {
 	return &Service{
 		LLM:    NewLLMService(llm, logger),
 		OAuth2: NewAuthService(auth, cache, authConfig, logger),

@@ -2,7 +2,6 @@ package baseurl
 
 import (
 	"fmt"
-	"lumina-platform/internal/config"
 	"lumina-platform/internal/middleware"
 	"lumina-platform/pkg/logger"
 
@@ -17,29 +16,33 @@ import (
 func NewRouter(
 	handler *Handler,
 	logger logger.Logger,
-	rateLimiterConfig *config.RateLimiterConfig,
-	corsConfig *config.CORSConfig,
-	trustedProxies []string,
 ) *gin.Engine {
 	gin.SetMode(gin.ReleaseMode)
 
 	router := gin.New()
 	router.HandleMethodNotAllowed = true
 
-	if err := router.SetTrustedProxies(trustedProxies); err != nil {
+	if err := router.SetTrustedProxies(handler.config.TrustedProxies); err != nil {
 		logger.Errorf("error while set trusted proxies: %v", err)
 	}
 
-	router.Use(
-		gin.Recovery(),
-		middleware.CORS(corsConfig),
-		middleware.SecureHeaders(),
-		middleware.RateLimit(rateLimiterConfig),
-		middleware.Logger(logger),
-		middleware.ErrorHandler(),
+	middleware := middleware.NewMiddleware(
+		handler.rateLimiter,
+		&handler.config.RateLimiter,
+		&handler.config.CORS,
+		handler.config.Auth.JwtSecret,
+		[]byte(handler.config.Auth.APIKey),
+		logger,
 	)
 
-	middleware.StartRateLimiterCleanup(rateLimiterConfig)
+	router.Use(
+		gin.Recovery(),
+		middleware.CORS(),
+		middleware.SecureHeaders(),
+		// middleware.RateLimit(rateLimiterConfig),
+		middleware.Logger(),
+		middleware.ErrorHandler(),
+	)
 
 	router.GET("/", handler.info)
 	router.GET("/health", handler.health)

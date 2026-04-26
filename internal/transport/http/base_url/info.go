@@ -16,10 +16,10 @@ import (
 // @Router       / [get]
 func (h *Handler) info(c *gin.Context) {
 	c.JSON(http.StatusOK, dto.Info{
-		ServiceName: h.config.ServiceName,
-		Version:     h.config.Version,
-		Description: h.config.Description,
-		ApiDocsPath: h.config.APIDocsPath,
+		ServiceName: h.config.Info.ServiceName,
+		Version:     h.config.Info.Version,
+		Description: h.config.Info.Description,
+		ApiDocsPath: h.config.Info.APIDocsPath,
 		Status:      "running",
 	})
 }
