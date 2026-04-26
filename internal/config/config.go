@@ -57,7 +57,7 @@ type (
 	}
 
 	AuthConfig struct {
-		BaseUrl      string `yaml:"base_url" env-required:"true"`
+		IdpBaseUrl   string `yaml:"idp_base_url" env-required:"true"`
 		Realm        string `yaml:"realm" env-required:"true"`
 		Protocol     string `yaml:"protocol" env-required:"true"`
 		ClientID     string `yaml:"client_id" env-required:"true"`
@@ -103,7 +103,7 @@ func LoadConfig(path string) (Config, error) {
 		return Config{}, err
 	}
 
-	idpUrl, err := url.Parse(config.Auth.BaseUrl)
+	idpUrl, err := url.Parse(config.Auth.IdpBaseUrl)
 	if err != nil {
 		return Config{}, fmt.Errorf("failed to determine protocol: %w", err)
 	}

@@ -51,7 +51,7 @@ trusted_proxies:
 
 # Authentication
 auth:
-  base_url: http://localhost:4000
+  idp_base_url: http://localhost:4000
   realm: lumina-llm
   protocol: openid-connect
   client_id: lumina-platform

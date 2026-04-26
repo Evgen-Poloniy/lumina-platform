@@ -86,8 +86,8 @@ func Run() {
 		ClientID:     config.Auth.ClientID,
 		ClientSecret: config.Auth.ClientSecret,
 		Endpoint: oauth2.Endpoint{
-			AuthURL:   config.Auth.BaseUrl + "/realms/" + config.Auth.Realm + "/protocol/" + config.Auth.Protocol + "/auth",
-			TokenURL:  config.Auth.BaseUrl + "/realms/" + config.Auth.Realm + "/protocol/" + config.Auth.Protocol + "/token",
+			AuthURL:   config.Auth.IdpBaseUrl + "/realms/" + config.Auth.Realm + "/protocol/" + config.Auth.Protocol + "/auth",
+			TokenURL:  config.Auth.IdpBaseUrl + "/realms/" + config.Auth.Realm + "/protocol/" + config.Auth.Protocol + "/token",
 			AuthStyle: oauth2.AuthStyleInParams,
 		},
 		RedirectURL: config.Auth.RedirectUrl,

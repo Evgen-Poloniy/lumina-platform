@@ -14,7 +14,7 @@ func NewRouter(router *gin.Engine, handler *Handler) {
 
 	oidcMiddleware, err := middleware.NewOIDCAuthMiddleware(
 		handler.config.Auth.JwtSecret,
-		handler.config.Auth.BaseUrl + "/realms/" + handler.config.Auth.Realm,
+		handler.config.Auth.IdpBaseUrl+"/realms/"+handler.config.Auth.Realm,
 		handler.config.Auth.ClientID,
 		handler.logger,
 	)
