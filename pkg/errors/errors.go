@@ -23,7 +23,7 @@ var (
 	ErrFailedToRefreshToken  = errors.New("failed to refresh token")
 	ErrStateMismatch         = errors.New("state mismatch")
 	ErrMissingAuthHeader     = errors.New("authorization header is required")
-	ErrWrongAuthHeaderFormat = errors.New("authorization header format must be Bearer {token}")
+	ErrWrongAuthHeaderFormat = errors.New("authorization header format must be Bearer")
 	ErrInvalidToken          = errors.New("invalid token")
 	ErrInvalidTokenClaims    = errors.New("invalid token claims")
 )
