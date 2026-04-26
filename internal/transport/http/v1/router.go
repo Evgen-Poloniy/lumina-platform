@@ -28,6 +28,7 @@ func NewRouter(router *gin.Engine, handler *Handler) {
 		auth := v1.Group("/auth")
 		{
 			auth.GET("/login", handler.login)
+			auth.GET("/logout", handler.logout)
 			auth.GET("/callback", handler.callback)
 			auth.POST("/token", handler.refreshToken)
 		}
