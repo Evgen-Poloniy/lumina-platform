@@ -63,6 +63,10 @@ type (
 		ClientID     string `yaml:"client_id" env-required:"true"`
 		ClientSecret string `env:"CLIENT_SECRET" env-required:"true"`
 		RedirectUrl  string `yaml:"redirect_uri" env-required:"true"`
+		JwtSecret    string `env:"jwt_secret" env-required:"true"`
+		APIKey       string `env:"API_KEY" env-required:"true"`
+		APIKeyHash   []byte
+		LuminaAPIKey string `env:"LUMINA_API_KEY" env-required:"true"`
 	}
 
 	CacheConfig struct {
@@ -82,8 +86,6 @@ type (
 		Info           APIInfo           `yaml:"info"`
 		CORS           CORSConfig        `yaml:"cors"`
 		Auth           AuthConfig        `yaml:"auth"`
-		APIKey         string            `env:"API_KEY" env-required:"true"`
-		LuminaAPIKey   string            `env:"LUMINA_API_KEY" env-required:"true"`
 		Cache          CacheConfig       `yaml:"cache"`
 		TrustedProxies []string          `yaml:"trusted_proxies"`
 	}
