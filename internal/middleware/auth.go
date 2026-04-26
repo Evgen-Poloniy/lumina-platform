@@ -1,23 +1,16 @@
 package middleware
 
 import (
+	"fmt"
 	errs "lumina-platform/pkg/errors"
 	"net/http"
 	"strings"
 
 	"github.com/gin-gonic/gin"
-	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
 )
 
-type Claims struct {
-	UserID string `json:"user_id"`
-	Email  string `json:"email"`
-	Role   string `json:"role"`
-	jwt.RegisteredClaims
-}
-
-func (a *AuthMiddleware) AccessTokenAuth() gin.HandlerFunc {
+func (a *OIDCAuthMiddleware) AccessTokenAuth() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		authHeader := c.GetHeader("Authorization")
 		if authHeader == "" {
@@ -30,52 +23,10 @@ func (a *AuthMiddleware) AccessTokenAuth() gin.HandlerFunc {
 			return
 		}
 
-		parts := strings.Split(authHeader, " ")
-		if len(parts) != 2 || parts[0] != "Bearer" {
-			c.Error(&errs.AppError{
-				StatusCode: http.StatusUnauthorized,
-				Code:       "WRONG_AUTH_HEADER_FORMAT",
-				Message:    errs.ErrWrongAuthHeaderFormat.Error(),
-			})
-			c.Abort()
-			return
-		}
+		accessToken := strings.TrimPrefix(authHeader, "Bearer ")
 
-		accessToken := parts[1]
-
-		// token, err := jwt.ParseWithClaims(accessToken, &Claims{}, func(token *jwt.Token) (interface{}, error) {
-		// 	if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
-		// 		return nil, c.Error(&errs.AppError{
-		// 			StatusCode: http.StatusUnauthorized,
-		// 			Code:       "SIGNATURE_INVALID",
-		// 			Message:    jwt.ErrSignatureInvalid.Error(),
-		// 		})
-		// 	}
-		// 	return m.jwtSecret, nil
-		// })
-		token, err := jwt.Parse(accessToken, func(token *jwt.Token) (interface{}, error) {
-			if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
-				return nil, c.Error(&errs.AppError{
-					StatusCode: http.StatusUnauthorized,
-					Code:       "INVALID_TOKEN_SIGNATURE",
-					Message:    jwt.ErrSignatureInvalid.Error(),
-				})
-			}
-			return a.jwtSecret, nil
-		})
+		idToken, err := a.verifier.Verify(c.Request.Context(), accessToken)
 		if err != nil {
-			c.Error(&errs.AppError{
-				StatusCode: http.StatusUnauthorized,
-				Code:       "TOKEN_PARSE_ERROR",
-				Message:    errs.ErrWrongAuthHeaderFormat.Error(),
-			})
-			c.Abort()
-			return
-		}
-
-		a.logger.Debug(token)
-
-		if !token.Valid {
 			c.Error(&errs.AppError{
 				StatusCode: http.StatusUnauthorized,
 				Code:       "INVALID_TOKEN",
@@ -85,11 +36,8 @@ func (a *AuthMiddleware) AccessTokenAuth() gin.HandlerFunc {
 			return
 		}
 
-		if claims, ok := token.Claims.(*Claims); ok {
-			c.Set("user_id", claims.UserID)
-			c.Set("email", claims.Email)
-			c.Set("role", claims.Role)
-		} else {
+		var claims map[string]interface{}
+		if err := idToken.Claims(&claims); err != nil {
 			c.Error(&errs.AppError{
 				StatusCode: http.StatusUnauthorized,
 				Code:       "INVALID_TOKEN_CLAIMS",
@@ -99,11 +47,31 @@ func (a *AuthMiddleware) AccessTokenAuth() gin.HandlerFunc {
 			return
 		}
 
+		a.logger.Debug(claims)
+
+		if sub, ok := claims["sub"].(string); ok {
+			c.Set("user_id", sub)
+		} else {
+			c.Error(fmt.Errorf("%v: user_id", errs.ErrInvalidTokenClaims))
+			c.Abort()
+			return
+		}
+
+		if email, ok := claims["email"].(string); ok {
+			c.Set("email", email)
+		} else {
+			c.Error(fmt.Errorf("%v: email", errs.ErrInvalidTokenClaims))
+			c.Abort()
+			return
+		}
+
+		c.Set("claims", claims)
+
 		c.Next()
 	}
 }
 
-func (a *AuthMiddleware) APIKeyAuth() gin.HandlerFunc {
+func (a *ApiKeyAuthMiddleware) APIKeyAuth() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		apiKey := c.GetHeader("X-API-Key")
 		if apiKey == "" {

@@ -7,24 +7,35 @@ import (
 )
 
 func NewRouter(router *gin.Engine, handler *Handler) {
-	middleware := middleware.NewAuthMiddleware(
+	// apiKeyMiddeware := middleware.NewApiKeyAuthMiddleware(
+	// 	handler.config.Auth.APIKeyHash,
+	// 	handler.logger,
+	// )
+
+	oidcMiddleware, err := middleware.NewOIDCAuthMiddleware(
 		handler.config.Auth.JwtSecret,
-		[]byte(handler.config.Auth.APIKey),
+		handler.config.Auth.BaseUrl + "/realms/" + handler.config.Auth.Realm,
+		handler.config.Auth.ClientID,
 		handler.logger,
 	)
+	if err != nil {
+		handler.logger.Fatal(err)
+	}
 
 	v1 := router.Group("/api/v1")
-	v1.Use(
-		// middleware.APIKeyAuth(apiKeyHash),
-		middleware.AccessTokenAuth(),
-	)
+	v1.Use( /*apiKeyMiddeware.APIKeyAuth(apiKeyHash)*/ )
 	{
-		v1.POST("/chat", handler.chat)
 		auth := v1.Group("/auth")
 		{
 			auth.GET("/login", handler.login)
 			auth.GET("/callback", handler.callback)
 			auth.POST("/token", handler.refreshToken)
 		}
+	}
+
+	chat := v1.Group("/chat")
+	chat.Use(oidcMiddleware.AccessTokenAuth())
+	{
+		chat.POST("", handler.chat)
 	}
 }

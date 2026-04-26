@@ -30,8 +30,6 @@ func NewRouter(
 		handler.rateLimiter,
 		&handler.config.RateLimiter,
 		&handler.config.CORS,
-		handler.config.Auth.JwtSecret,
-		[]byte(handler.config.Auth.APIKey),
 		logger,
 	)
 

@@ -1,9 +1,12 @@
 package middleware
 
 import (
+	"context"
 	"lumina-platform/internal/config"
 	"lumina-platform/internal/service"
 	"lumina-platform/pkg/logger"
+
+	"github.com/coreos/go-oidc/v3/oidc"
 )
 
 // Middleware for rate limit, security headers, logger, CORS, error handler
@@ -14,8 +17,13 @@ type Middleware struct {
 	logger            logger.Logger
 }
 
-type AuthMiddleware struct {
-	jwtSecret  string
+type OIDCAuthMiddleware struct {
+	jwtSecret string
+	verifier  *oidc.IDTokenVerifier
+	logger    logger.Logger
+}
+
+type ApiKeyAuthMiddleware struct {
 	apiKeyHash []byte
 	logger     logger.Logger
 }
@@ -24,8 +32,6 @@ func NewMiddleware(
 	rateLimiter service.RateLimiter,
 	rateLimiterConfig *config.RateLimiterConfig,
 	corsConfig *config.CORSConfig,
-	jwtSecret string,
-	apiKeyHash []byte,
 	logger logger.Logger,
 ) *Middleware {
 	return &Middleware{
@@ -36,9 +42,31 @@ func NewMiddleware(
 	}
 }
 
-func NewAuthMiddleware(jwtSecret string, apiKeyHash []byte, logger logger.Logger) *AuthMiddleware {
-	return &AuthMiddleware{
-		jwtSecret:  jwtSecret,
+func NewOIDCAuthMiddleware(
+	jwtSecret string,
+	issuer string,
+	clientID string,
+	logger logger.Logger,
+) (*OIDCAuthMiddleware, error) {
+	provider, err := oidc.NewProvider(context.Background(), issuer)
+	if err != nil {
+		return nil, err
+	}
+
+	verifier := provider.Verifier(&oidc.Config{
+		ClientID: clientID,
+	})
+
+	return &OIDCAuthMiddleware{
+		jwtSecret: jwtSecret,
+		verifier:  verifier,
+		logger:    logger,
+	}, nil
+}
+
+func NewApiKeyAuthMiddleware(apiKeyHash []byte, logger logger.Logger) *ApiKeyAuthMiddleware {
+	return &ApiKeyAuthMiddleware{
 		apiKeyHash: apiKeyHash,
+		logger:     logger,
 	}
 }
