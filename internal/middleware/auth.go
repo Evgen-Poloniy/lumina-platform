@@ -25,6 +25,7 @@ func (a *OIDCAuthMiddleware) AccessTokenAuth() gin.HandlerFunc {
 
 		accessToken := strings.TrimPrefix(authHeader, "Bearer ")
 
+		// Verify access token
 		idToken, err := a.verifier.Verify(c.Request.Context(), accessToken)
 		if err != nil {
 			c.Error(&errs.AppError{
@@ -36,6 +37,7 @@ func (a *OIDCAuthMiddleware) AccessTokenAuth() gin.HandlerFunc {
 			return
 		}
 
+		// Get claims from access token
 		var claims map[string]interface{}
 		if err := idToken.Claims(&claims); err != nil {
 			c.Error(&errs.AppError{
@@ -47,8 +49,7 @@ func (a *OIDCAuthMiddleware) AccessTokenAuth() gin.HandlerFunc {
 			return
 		}
 
-		a.logger.Debug(claims)
-
+		// Write sub into gin context for reading at authorization middleware
 		if sub, ok := claims["sub"].(string); ok {
 			c.Set("user_id", sub)
 		} else {
@@ -57,15 +58,37 @@ func (a *OIDCAuthMiddleware) AccessTokenAuth() gin.HandlerFunc {
 			return
 		}
 
-		if email, ok := claims["email"].(string); ok {
-			c.Set("email", email)
-		} else {
-			c.Error(fmt.Errorf("%v: email", errs.ErrInvalidTokenClaims))
+		// Get resource_access
+		resourceAccess, ok := claims["resource_access"].(map[string]interface{})
+		if !ok {
+			c.Error(fmt.Errorf("%v: resource_access", errs.ErrInvalidTokenClaims))
 			c.Abort()
 			return
 		}
 
-		c.Set("claims", claims)
+		// Get client ID
+		clientID, ok := resourceAccess[a.clientID].(map[string]interface{})
+		if !ok {
+			c.Error(fmt.Errorf("%v: %s roles", a.clientID, errs.ErrInvalidTokenClaims))
+			c.Abort()
+			return
+		}
+
+		rolesRaw, ok := clientID["roles"].([]interface{})
+		if !ok {
+			c.Error(fmt.Errorf("%v: roles", errs.ErrInvalidTokenClaims))
+			c.Abort()
+			return
+		}
+
+		roles := make([]string, 0, len(rolesRaw))
+		for _, r := range rolesRaw {
+			if str, ok := r.(string); ok {
+				roles = append(roles, str)
+			}
+		}
+
+		c.Set("roles", roles)
 
 		c.Next()
 	}

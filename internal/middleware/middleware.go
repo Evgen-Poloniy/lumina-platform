@@ -19,6 +19,7 @@ type Middleware struct {
 
 type OIDCAuthMiddleware struct {
 	jwtSecret string
+	clientID  string
 	verifier  *oidc.IDTokenVerifier
 	logger    logger.Logger
 }
@@ -59,6 +60,7 @@ func NewOIDCAuthMiddleware(
 
 	return &OIDCAuthMiddleware{
 		jwtSecret: jwtSecret,
+		clientID:  clientID,
 		verifier:  verifier,
 		logger:    logger,
 	}, nil
