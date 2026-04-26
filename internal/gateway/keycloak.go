@@ -29,7 +29,7 @@ func (kc *KeycloakOAuth2Gateway) ExchangeCodeForToken(ctx context.Context, code 
 	if err != nil {
 		return nil, &errs.AppError{
 			StatusCode: http.StatusInternalServerError,
-			Code:       "SERVER_ERROR",
+			Code:       "FAILED_TO_EXCHANGE_TOKEN",
 			Message:    errs.ErrFailedToExchangeToken.Error(),
 		}
 	}
@@ -46,7 +46,7 @@ func (kc *KeycloakOAuth2Gateway) RefreshToken(ctx context.Context, refreshToken 
 	if err != nil {
 		return nil, &errs.AppError{
 			StatusCode: http.StatusInternalServerError,
-			Code:       "SERVER_ERROR",
+			Code:       "FAILED_TO_REFRESH_TOKEN",
 			Message:    errs.ErrFailedToRefreshToken.Error(),
 		}
 	}
