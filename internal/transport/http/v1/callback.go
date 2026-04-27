@@ -39,7 +39,7 @@ func (h *Handler) callback(c *gin.Context) {
 	}
 
 	// Read verifier from cache by state
-	verifier, err := h.auth.GetVerifier(c.Request.Context(), state)
+	verifier, err := h.auth.GetVerifier(c.Request.Context(), "oauth:state:"+state)
 	if err != nil {
 		if errors.Is(err, errs.ErrCacheMiss) {
 			c.Error(&errs.AppError{

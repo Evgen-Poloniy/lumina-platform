@@ -36,7 +36,7 @@ func (h *Handler) login(c *gin.Context) {
 	challenge := pkce.GenerateChallenge(verifier)
 
 	// Save verifier into cache
-	if err := h.auth.SaveVerifier(c.Request.Context(), state, verifier); err != nil {
+	if err := h.auth.SaveVerifier(c.Request.Context(), "oauth:state:"+state, verifier); err != nil {
 		c.Error(err)
 		return
 	}
