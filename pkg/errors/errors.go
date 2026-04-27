@@ -26,6 +26,7 @@ var (
 	ErrWrongAuthHeaderFormat = errors.New("authorization header format must be Bearer")
 	ErrInvalidToken          = errors.New("invalid token")
 	ErrInvalidTokenClaims    = errors.New("invalid token claims")
+	ErrForbidden             = errors.New("access forbidden")
 )
 
 // Rate limit errors

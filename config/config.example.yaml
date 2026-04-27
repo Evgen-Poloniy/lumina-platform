@@ -57,6 +57,11 @@ auth:
   client_id: lumina-platform
   redirect_url: http://localhost:8080/api/v1/auth/callback
 
+# Authorization
+authz:
+  config_path: config/casbin.conf
+  policy_path: config/casbin-policy.csv
+
 # Cache
 cache:
   dial_timeout: 1s

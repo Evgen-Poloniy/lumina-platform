@@ -69,6 +69,11 @@ type (
 		LuminaAPIKey string `env:"LUMINA_API_KEY" env-required:"true"`
 	}
 
+	AuthzConfig struct {
+		ConfigPath string `yaml:"config_path" env-required:"true"`
+		PolicyPath string `yaml:"policy_path" env-required:"true"`
+	}
+
 	CacheConfig struct {
 		Host         string        `env:"REDIS_HOST" env-required:"true"`
 		Port         string        `env:"REDIS_PORT" env-required:"true"`
@@ -86,6 +91,7 @@ type (
 		Info           APIInfo           `yaml:"info"`
 		CORS           CORSConfig        `yaml:"cors"`
 		Auth           AuthConfig        `yaml:"auth"`
+		Authz          AuthzConfig       `authz`
 		Cache          CacheConfig       `yaml:"cache"`
 		TrustedProxies []string          `yaml:"trusted_proxies"`
 	}

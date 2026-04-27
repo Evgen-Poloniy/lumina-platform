@@ -1,5 +1,7 @@
 .env
 config.yaml
+casbin.conf
+casbin-policy.csv
 
 bin64
 bin

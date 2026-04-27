@@ -21,6 +21,14 @@ func NewRouter(router *gin.Engine, handler *Handler) {
 		handler.logger.Fatal(err)
 	}
 
+	casbinAuthzMiddleware, err := middleware.CasbinAuthzMiddleware(
+		handler.config.Authz.ConfigPath,
+		handler.config.Authz.PolicyPath,
+	)
+	if err != nil {
+		handler.logger.Fatal(err)
+	}
+
 	v1 := router.Group("/api/v1")
 	v1.Use( /*apiKeyMiddeware.APIKeyAuth(apiKeyHash)*/ )
 	{
@@ -35,6 +43,7 @@ func NewRouter(router *gin.Engine, handler *Handler) {
 
 	chat := v1.Group("/chat")
 	chat.Use(oidcAuthMiddleware)
+	chat.Use(casbinAuthzMiddleware)
 	{
 		chat.POST("", handler.chat)
 	}
