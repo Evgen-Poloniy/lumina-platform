@@ -12,7 +12,7 @@ func NewRouter(router *gin.Engine, handler *Handler) {
 	// 	handler.logger,
 	// )
 
-	oidcMiddleware, err := middleware.AccessTokenAuth(
+	oidcAuthMiddleware, err := middleware.OIDCAuthMiddleware(
 		handler.config.Auth.JwtSecret,
 		handler.config.Auth.ClientID,
 		handler.config.Auth.IdpBaseUrl+"/realms/"+handler.config.Auth.Realm,
@@ -34,7 +34,7 @@ func NewRouter(router *gin.Engine, handler *Handler) {
 	}
 
 	chat := v1.Group("/chat")
-	chat.Use(oidcMiddleware)
+	chat.Use(oidcAuthMiddleware)
 	{
 		chat.POST("", handler.chat)
 	}

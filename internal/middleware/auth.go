@@ -23,8 +23,8 @@ type ClientRoles struct {
 	Roles []string `json:"roles"`
 }
 
-// AccessTokenAuth is used for validation of access token
-func AccessTokenAuth(jwtSecret string, clientID string, issuer string) (gin.HandlerFunc, error) {
+// OIDCAuthMiddleware is used for validation of access token
+func OIDCAuthMiddleware(jwtSecret string, clientID string, issuer string) (gin.HandlerFunc, error) {
 	provider, err := oidc.NewProvider(context.Background(), issuer)
 	if err != nil {
 		return nil, err
