@@ -56,3 +56,31 @@ func (r *RedisCache) Read(ctx context.Context, key string) (string, error) {
 
 	return value, nil
 }
+
+// IncrementValue is used for returning incremented count of value
+func (r *RedisCache) IncrementValue(ctx context.Context, key string) (int64, error) {
+	value, err := r.client.Incr(ctx, key).Result()
+	if err != nil {
+		return 0, &errs.AppError{
+			StatusCode: http.StatusInternalServerError,
+			Code:       "SERVER_ERROR",
+			Message:    err.Error(),
+		}
+	}
+
+	return value, nil
+}
+
+// SetTTL set TTL for value
+func (r *RedisCache) SetTTL(ctx context.Context, key string, expiration time.Duration) error {
+	_, err := r.client.Expire(ctx, key, expiration).Result()
+	if err != nil {
+		return &errs.AppError{
+			StatusCode: http.StatusInternalServerError,
+			Code:       "SERVER_ERROR",
+			Message:    err.Error(),
+		}
+	}
+
+	return nil
+}

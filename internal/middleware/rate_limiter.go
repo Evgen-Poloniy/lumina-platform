@@ -5,22 +5,8 @@ import (
 	"lumina-platform/internal/service"
 	errs "lumina-platform/pkg/errors"
 	"net/http"
-	"sync"
-	"time"
 
 	"github.com/gin-gonic/gin"
-	"golang.org/x/time/rate"
-)
-
-type client struct {
-	limiter  *rate.Limiter
-	lastSeen time.Time
-}
-
-var (
-	clients     = make(map[string]*client)
-	mu          sync.Mutex
-	cleanupOnce sync.Once
 )
 
 // Rate limiter middleware
@@ -34,17 +20,17 @@ func RateLimit(rateLimiter service.RateLimiter, config *config.RateLimiterConfig
 			ip = c.ClientIP()
 		}
 
-		_, err := rateLimiter.GetClientRate(c.Request.Context(), ip)
+		isExceeded, err := rateLimiter.RateLimitIsExceeded(c.Request.Context(), "rate_limit:ip:"+ip)
 		if err != nil {
 			c.Error(errs.ErrRateLimitInternal)
 			c.Set("status_code", http.StatusInternalServerError)
 			c.Set("code", "SERVER_ERROR")
 		}
 
-		if true {
+		if isExceeded {
 			c.Error(errs.ErrRateLimit)
 			c.Set("status_code", http.StatusTooManyRequests)
-			c.Set("code", "RATE_LIMIT")
+			c.Set("code", "TOO_MANY_REQUEST")
 		}
 
 		c.Next()

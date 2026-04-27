@@ -2,49 +2,44 @@ package service
 
 import (
 	"context"
-	"errors"
 	"lumina-platform/internal/cache"
-	errs "lumina-platform/pkg/errors"
 	"lumina-platform/pkg/logger"
-	"strconv"
 	"time"
 )
 
 // Authentication service
 type RateLimitService struct {
-	cache     cache.Cacher
-	clientTTL time.Duration
-	logger    logger.Logger
+	cache             cache.Cacher
+	requestsPerSecond int
+	logger            logger.Logger
 }
 
-func NewRateLimitService(cache cache.Cacher, clientTTL time.Duration, logger logger.Logger) *RateLimitService {
+func NewRateLimitService(cache cache.Cacher, requestsPerSecond int, logger logger.Logger) *RateLimitService {
 	return &RateLimitService{
-		cache:     cache,
-		clientTTL: clientTTL,
-		logger:    logger,
+		cache:             cache,
+		requestsPerSecond: requestsPerSecond,
+		logger:            logger,
 	}
 }
 
-// GetClientRate is used for checking client ip rate
-func (r *RateLimitService) GetClientRate(ctx context.Context, ip string) (int, error) {
-	value, err := r.cache.Read(ctx, ip)
+// RateLimitIsExited returns true if rate limit for client is exited
+func (rl *RateLimitService) RateLimitIsExceeded(ctx context.Context, key string) (bool, error) {
+	value, err := rl.cache.IncrementValue(ctx, key)
 	if err != nil {
-		if errors.Is(err, errs.ErrCacheMiss) {
-			return 0, nil
+		return false, err
+	}
+
+	rate := int(value)
+
+	if rate == 1 {
+		if err := rl.cache.SetTTL(ctx, key, time.Second); err != nil {
+			return false, err
 		}
-
-		return 0, err
 	}
 
-	rate, err := strconv.Atoi(value)
-	if err != nil {
-		return 0, err
+	if rate > rl.requestsPerSecond {
+		return true, nil
 	}
 
-	return rate, nil
-}
-
-// SetClientRate sets rate for client IP
-func (r *RateLimitService) SetClientRate(ctx context.Context, ip string, rate int) error {
-	return r.cache.Write(ctx, ip, rate, r.clientTTL)
+	return false, nil
 }

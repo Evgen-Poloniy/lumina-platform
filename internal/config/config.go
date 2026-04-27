@@ -9,7 +9,6 @@ import (
 
 	"github.com/go-playground/validator/v10"
 	"github.com/ilyakaznacheev/cleanenv"
-	"golang.org/x/time/rate"
 )
 
 type (
@@ -33,10 +32,8 @@ type (
 
 	// RateLimiterConfig is the config for request rate limiter
 	RateLimiterConfig struct {
-		RequestsPerSecond rate.Limit    `yaml:"req_per_sec" env-default:"1" validate:"gte=1,lte=10"`
-		BurstSize         int           `yaml:"burst_size" env-default:"5" validate:"gte=1,lte=10"`
-		ClientTTL         time.Duration `yaml:"client_ttl" env-default:"3m" validate:"gte=1m,lte=5m"`
-		UseXForwardedFor  bool          `yaml:"use_x_forwarded_for"`
+		RequestsPerSecond int  `yaml:"req_per_sec" env-default:"1" validate:"gte=1,lte=10"`
+		UseXForwardedFor  bool `yaml:"use_x_forwarded_for"`
 	}
 
 	// APIInfo includes information about service by URL '/'
@@ -91,7 +88,7 @@ type (
 		Info           APIInfo           `yaml:"info"`
 		CORS           CORSConfig        `yaml:"cors"`
 		Auth           AuthConfig        `yaml:"auth"`
-		Authz          AuthzConfig       `authz`
+		Authz          AuthzConfig       `yaml:"authz"`
 		Cache          CacheConfig       `yaml:"cache"`
 		TrustedProxies []string          `yaml:"trusted_proxies"`
 	}

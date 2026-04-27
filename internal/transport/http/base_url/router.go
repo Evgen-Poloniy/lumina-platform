@@ -30,7 +30,7 @@ func NewRouter(
 		gin.Recovery(),
 		middleware.CORS(&handler.config.CORS),
 		middleware.SecureHeaders(),
-		// middleware.RateLimit(rateLimiterConfig),
+		middleware.RateLimit(handler.rateLimiter, &handler.config.RateLimiter),
 		middleware.Logger(logger),
 		middleware.ErrorHandler(),
 	)

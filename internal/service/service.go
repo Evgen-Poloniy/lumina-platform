@@ -27,10 +27,9 @@ type OAuth2 interface {
 	GetVerifier(ctx context.Context, state string) (string, error)
 }
 
-// RateLimiter is used for checking rate limiter
+// RateLimiter
 type RateLimiter interface {
-	GetClientRate(ctx context.Context, ip string) (int, error)
-	SetClientRate(ctx context.Context, ip string, rate int) error
+	RateLimitIsExceeded(ctx context.Context, key string) (bool, error)
 }
 
 type Service struct {
