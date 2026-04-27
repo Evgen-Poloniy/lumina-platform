@@ -26,19 +26,12 @@ func NewRouter(
 		logger.Errorf("error while set trusted proxies: %v", err)
 	}
 
-	middleware := middleware.NewMiddleware(
-		handler.rateLimiter,
-		&handler.config.RateLimiter,
-		&handler.config.CORS,
-		logger,
-	)
-
 	router.Use(
 		gin.Recovery(),
-		middleware.CORS(),
+		middleware.CORS(&handler.config.CORS),
 		middleware.SecureHeaders(),
 		// middleware.RateLimit(rateLimiterConfig),
-		middleware.Logger(),
+		middleware.Logger(logger),
 		middleware.ErrorHandler(),
 	)
 

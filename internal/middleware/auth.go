@@ -3,7 +3,6 @@ package middleware
 import (
 	"context"
 	errs "lumina-platform/pkg/errors"
-	"lumina-platform/pkg/logger"
 	"net/http"
 	"strings"
 
@@ -24,33 +23,8 @@ type ClientRoles struct {
 	Roles []string `json:"roles"`
 }
 
-// OIDCAuthMiddleware for OIDC authentication
-type OIDCAuthMiddleware struct {
-	jwtSecret string
-	clientID  string
-	verifier  *oidc.IDTokenVerifier
-	logger    logger.Logger
-}
-
-// ApiKeyAuthMiddleware for API-KEY authentication
-type ApiKeyAuthMiddleware struct {
-	apiKeyHash []byte
-	logger     logger.Logger
-}
-
-func NewApiKeyAuthMiddleware(apiKeyHash []byte, logger logger.Logger) *ApiKeyAuthMiddleware {
-	return &ApiKeyAuthMiddleware{
-		apiKeyHash: apiKeyHash,
-		logger:     logger,
-	}
-}
-
-func NewOIDCAuthMiddleware(
-	jwtSecret string,
-	issuer string,
-	clientID string,
-	logger logger.Logger,
-) (*OIDCAuthMiddleware, error) {
+// AccessTokenAuth is used for validation of access token
+func AccessTokenAuth(jwtSecret string, clientID string, issuer string) (gin.HandlerFunc, error) {
 	provider, err := oidc.NewProvider(context.Background(), issuer)
 	if err != nil {
 		return nil, err
@@ -60,16 +34,6 @@ func NewOIDCAuthMiddleware(
 		ClientID: clientID,
 	})
 
-	return &OIDCAuthMiddleware{
-		jwtSecret: jwtSecret,
-		clientID:  clientID,
-		verifier:  verifier,
-		logger:    logger,
-	}, nil
-}
-
-// AccessTokenAuth is used for validation of access token
-func (a *OIDCAuthMiddleware) AccessTokenAuth() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		authHeader := c.GetHeader("Authorization")
 		if authHeader == "" {
@@ -85,7 +49,7 @@ func (a *OIDCAuthMiddleware) AccessTokenAuth() gin.HandlerFunc {
 		accessToken := strings.TrimPrefix(authHeader, "Bearer ")
 
 		// Verify access token
-		idToken, err := a.verifier.Verify(c.Request.Context(), accessToken)
+		idToken, err := verifier.Verify(c.Request.Context(), accessToken)
 		if err != nil {
 			c.Error(&errs.AppError{
 				StatusCode: http.StatusUnauthorized,
@@ -109,7 +73,7 @@ func (a *OIDCAuthMiddleware) AccessTokenAuth() gin.HandlerFunc {
 		}
 
 		// Get client roles from JWT token claims
-		cr, ok := claims.ResourceAccess[a.clientID]
+		cr, ok := claims.ResourceAccess[clientID]
 		if !ok {
 			c.Error(&errs.AppError{
 				StatusCode: http.StatusUnauthorized,
@@ -125,10 +89,10 @@ func (a *OIDCAuthMiddleware) AccessTokenAuth() gin.HandlerFunc {
 		c.Set("roles", cr.Roles)
 
 		c.Next()
-	}
+	}, nil
 }
 
-func (a *ApiKeyAuthMiddleware) APIKeyAuth() gin.HandlerFunc {
+func APIKeyAuth(apiKeyHash []byte) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		apiKey := c.GetHeader("X-API-Key")
 		if apiKey == "" {
@@ -141,7 +105,7 @@ func (a *ApiKeyAuthMiddleware) APIKeyAuth() gin.HandlerFunc {
 			return
 		}
 
-		if bcrypt.CompareHashAndPassword(a.apiKeyHash, []byte(apiKey)) != nil {
+		if bcrypt.CompareHashAndPassword(apiKeyHash, []byte(apiKey)) != nil {
 			c.Error(&errs.AppError{
 				StatusCode: http.StatusUnauthorized,
 				Code:       "INVALID_API_KEY",

@@ -10,7 +10,7 @@ import (
 	"github.com/nexula-rg/go-lumina"
 )
 
-func (m *Middleware) ErrorHandler() gin.HandlerFunc {
+func ErrorHandler() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if len(c.Errors) > 0 {
 			err := c.Errors.Last().Err

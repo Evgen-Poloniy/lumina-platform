@@ -2,20 +2,21 @@ package middleware
 
 import (
 	"fmt"
+	"lumina-platform/pkg/logger"
 	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 )
 
-func (m *Middleware) Logger() gin.HandlerFunc {
+func Logger(logger logger.Logger) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		var statusCode int
 		var code string
 
 		id := uuid.New().String()
 
-		entry := m.logger.WithFields(map[string]interface{}{
+		entry := logger.WithFields(map[string]interface{}{
 			"id":     id,
 			"method": c.Request.Method,
 			"path":   c.Request.URL.Path,
@@ -60,7 +61,7 @@ func (m *Middleware) Logger() gin.HandlerFunc {
 		latency := time.Since(start)
 		statusCode = c.Writer.Status()
 
-		entry = m.logger.WithFields(map[string]interface{}{
+		entry = logger.WithFields(map[string]interface{}{
 			"id":          id,
 			"status_code": statusCode,
 			"method":      c.Request.Method,
