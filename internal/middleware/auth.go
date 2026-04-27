@@ -1,15 +1,74 @@
 package middleware
 
 import (
-	"fmt"
+	"context"
 	errs "lumina-platform/pkg/errors"
+	"lumina-platform/pkg/logger"
 	"net/http"
 	"strings"
 
+	"github.com/coreos/go-oidc/v3/oidc"
 	"github.com/gin-gonic/gin"
 	"golang.org/x/crypto/bcrypt"
 )
 
+// Claims is used for parse JWT token
+type Claims struct {
+	Sub            string                 `json:"sub"`
+	Azp            string                 `json:"azp"`
+	ResourceAccess map[string]ClientRoles `json:"resource_access"`
+}
+
+// ClientRoles includes user roles
+type ClientRoles struct {
+	Roles []string `json:"roles"`
+}
+
+// OIDCAuthMiddleware for OIDC authentication
+type OIDCAuthMiddleware struct {
+	jwtSecret string
+	clientID  string
+	verifier  *oidc.IDTokenVerifier
+	logger    logger.Logger
+}
+
+// ApiKeyAuthMiddleware for API-KEY authentication
+type ApiKeyAuthMiddleware struct {
+	apiKeyHash []byte
+	logger     logger.Logger
+}
+
+func NewApiKeyAuthMiddleware(apiKeyHash []byte, logger logger.Logger) *ApiKeyAuthMiddleware {
+	return &ApiKeyAuthMiddleware{
+		apiKeyHash: apiKeyHash,
+		logger:     logger,
+	}
+}
+
+func NewOIDCAuthMiddleware(
+	jwtSecret string,
+	issuer string,
+	clientID string,
+	logger logger.Logger,
+) (*OIDCAuthMiddleware, error) {
+	provider, err := oidc.NewProvider(context.Background(), issuer)
+	if err != nil {
+		return nil, err
+	}
+
+	verifier := provider.Verifier(&oidc.Config{
+		ClientID: clientID,
+	})
+
+	return &OIDCAuthMiddleware{
+		jwtSecret: jwtSecret,
+		clientID:  clientID,
+		verifier:  verifier,
+		logger:    logger,
+	}, nil
+}
+
+// AccessTokenAuth is used for validation of access token
 func (a *OIDCAuthMiddleware) AccessTokenAuth() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		authHeader := c.GetHeader("Authorization")
@@ -38,7 +97,7 @@ func (a *OIDCAuthMiddleware) AccessTokenAuth() gin.HandlerFunc {
 		}
 
 		// Get claims from access token
-		var claims map[string]interface{}
+		var claims Claims
 		if err := idToken.Claims(&claims); err != nil {
 			c.Error(&errs.AppError{
 				StatusCode: http.StatusUnauthorized,
@@ -49,46 +108,21 @@ func (a *OIDCAuthMiddleware) AccessTokenAuth() gin.HandlerFunc {
 			return
 		}
 
-		// Write sub into gin context for reading at authorization middleware
-		if sub, ok := claims["sub"].(string); ok {
-			c.Set("user_id", sub)
-		} else {
-			c.Error(fmt.Errorf("%v: user_id", errs.ErrInvalidTokenClaims))
-			c.Abort()
-			return
-		}
-
-		// Get resource_access
-		resourceAccess, ok := claims["resource_access"].(map[string]interface{})
+		// Get client roles from JWT token claims
+		cr, ok := claims.ResourceAccess[a.clientID]
 		if !ok {
-			c.Error(fmt.Errorf("%v: resource_access", errs.ErrInvalidTokenClaims))
+			c.Error(&errs.AppError{
+				StatusCode: http.StatusUnauthorized,
+				Code:       "INVALID_TOKEN_CLAIMS",
+				Message:    errs.ErrInvalidTokenClaims.Error(),
+			})
 			c.Abort()
 			return
 		}
 
-		// Get client ID
-		clientID, ok := resourceAccess[a.clientID].(map[string]interface{})
-		if !ok {
-			c.Error(fmt.Errorf("%v: %s roles", a.clientID, errs.ErrInvalidTokenClaims))
-			c.Abort()
-			return
-		}
-
-		rolesRaw, ok := clientID["roles"].([]interface{})
-		if !ok {
-			c.Error(fmt.Errorf("%v: roles", errs.ErrInvalidTokenClaims))
-			c.Abort()
-			return
-		}
-
-		roles := make([]string, 0, len(rolesRaw))
-		for _, r := range rolesRaw {
-			if str, ok := r.(string); ok {
-				roles = append(roles, str)
-			}
-		}
-
-		c.Set("roles", roles)
+		c.Set("user_id", claims.Sub)
+		c.Set("azp", claims.Azp)
+		c.Set("roles", cr.Roles)
 
 		c.Next()
 	}
