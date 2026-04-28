@@ -20,6 +20,9 @@ type (
 		ReadTimeout             time.Duration `yaml:"read_timeout" env-default:"4s"`
 		WriteTimeout            time.Duration `yaml:"write_timeout" env-default:"10s"`
 		TimeForGracefulShutdown time.Duration `yaml:"time_for_graceful_shutdown" env-default:"10s"`
+		CertFile                string        `yaml:"cert_file"`
+		KeyFile                 string        `yaml:"key_file"`
+		IsUsedHttps             bool          `yaml:"is_used_https"`
 	}
 
 	// LoggerConfig is the config for logger
@@ -104,6 +107,14 @@ func LoadConfig(path string) (Config, error) {
 	validate := validator.New()
 	if err := validate.Struct(config); err != nil {
 		return Config{}, err
+	}
+
+	if config.Server.IsUsedHttps {
+		if config.Server.CertFile == "" || config.Server.KeyFile == "" {
+			return Config{}, errors.New("TLS certificates must be specified in production mode")
+		}
+	} else {
+		log.Println("warning: server is running with HTTP instead HTTPS")
 	}
 
 	idpUrl, err := url.Parse(config.Auth.IdpBaseUrl)

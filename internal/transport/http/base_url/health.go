@@ -14,15 +14,8 @@ import (
 // @Produce      json
 // @Success      200  {object}  dto.Health  "API status ok"
 // @Failure      500  {object}  dto.ErrorResponse{error=dto.Error}  "Internal server error"
-// @Failure      503  {object}  dto.ErrorResponse{error=dto.Error}  "LLM service unavailable"
-// @Failure      504  {object}  dto.ErrorResponse{error=dto.Error}  "Gateway timeout"
 // @Router       /health [get]
 func (h *Handler) health(c *gin.Context) {
-	if err := h.llm.CheckHealthCtx(c.Request.Context()); err != nil {
-		c.Error(err)
-		return
-	}
-
 	c.JSON(http.StatusOK, dto.Health{
 		Status: "ok",
 	})

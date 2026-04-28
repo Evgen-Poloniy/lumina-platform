@@ -8,6 +8,8 @@ bin
 vendor
 local-deps
 logs
+cert
+openssl.cnf
 
 .git/
 .vscode/
