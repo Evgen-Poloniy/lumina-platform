@@ -76,10 +76,18 @@ func Run() {
 	if err != nil {
 		logger.Fatalf("error: %v", err)
 	}
+	defer func() {
+		err := rdb.Close()
+		if err != nil {
+			logger.Errorf("error when closing cache: %v", err)
+		}
+
+		logger.Info("cache database successful closed")
+	}()
 
 	lumina, err := lumina.NewClient(config.Auth.LuminaAPIKey)
 	if err != nil {
-		// logger.Fatalf("error: %v", err)
+		logger.Fatalf("error: %v", err)
 	}
 
 	authConfig := &oauth2.Config{
