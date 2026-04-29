@@ -13,7 +13,7 @@ import (
 
 type (
 	// Config with tags from cleanenv library
-	ServerConfig struct {
+	HttpServerConfig struct {
 		Host                    string        `env:"API_HOST" env-required:"true"`
 		Port                    string        `env:"API_PORT" env-required:"true"`
 		MaxHeaderBytes          int           `yaml:"max_header_bytes" env-default:"1048576"`
@@ -56,6 +56,7 @@ type (
 		MaxAge           time.Duration `yaml:"max_age" validate:"required,gte=1m,lte=24h"`
 	}
 
+	// AuthConfig is the structure for save authentication config
 	AuthConfig struct {
 		IdpBaseUrl   string `yaml:"idp_base_url" env-required:"true"`
 		Realm        string `yaml:"realm" env-required:"true"`
@@ -69,15 +70,17 @@ type (
 		LuminaAPIKey string `env:"LUMINA_API_KEY" env-required:"true"`
 	}
 
+	// AuthzConfig is the structure for save authorization config
 	AuthzConfig struct {
 		ConfigPath string `yaml:"config_path" env-required:"true"`
 		PolicyPath string `yaml:"policy_path" env-required:"true"`
 	}
 
+	// CacheConfig is the structure for save cache config
 	CacheConfig struct {
-		Host         string        `env:"REDIS_HOST" env-required:"true"`
-		Port         string        `env:"REDIS_PORT" env-required:"true"`
-		Password     string        `env:"REDIS_PASSWORD" env-required:"true"`
+		Host         string        `env:"CACHE_HOST" env-required:"true"`
+		Port         string        `env:"CACHE_PORT" env-required:"true"`
+		Password     string        `env:"CACHE_PASSWORD" env-required:"true"`
 		DialTimeout  time.Duration `yaml:"dial_timeout" env-default:"1s" validate:"gte=10ms,lte=5s"`
 		ReadTimeout  time.Duration `yaml:"read_timeout" env-default:"1s" validate:"gte=10ms,lte=5s"`
 		WriteTimeout time.Duration `yaml:"write_timeout" env-default:"1s" validate:"gte=10ms,lte=5s"`
@@ -86,7 +89,7 @@ type (
 	// Config is the structure for save service config
 	Config struct {
 		Logger         LoggerConfig      `yaml:"logger"`
-		Server         ServerConfig      `yaml:"server"`
+		HttpServer     HttpServerConfig  `yaml:"http_server"`
 		RateLimiter    RateLimiterConfig `yaml:"rate_limiter"`
 		Info           APIInfo           `yaml:"info"`
 		CORS           CORSConfig        `yaml:"cors"`
@@ -109,12 +112,12 @@ func LoadConfig(path string) (Config, error) {
 		return Config{}, err
 	}
 
-	if config.Server.IsUsedHttps {
-		if config.Server.CertFile == "" || config.Server.KeyFile == "" {
+	if config.HttpServer.IsUsedHttps {
+		if config.HttpServer.CertFile == "" || config.HttpServer.KeyFile == "" {
 			return Config{}, errors.New("TLS certificates must be specified in production mode")
 		}
 	} else {
-		log.Println("warning: server is running with HTTP instead HTTPS")
+		log.Println("warning: server configures on unsecure protocol HTTP instead of HTTPS")
 	}
 
 	idpUrl, err := url.Parse(config.Auth.IdpBaseUrl)
@@ -123,7 +126,7 @@ func LoadConfig(path string) (Config, error) {
 	}
 
 	if idpUrl.Scheme == "http" {
-		log.Println("warning: identity provider is used unsecure protocol HTTP instead HTTPS")
+		log.Println("warning: identity provider configures on unsecure protocol HTTP instead of HTTPS")
 	}
 
 	apiUrl, err := url.Parse(config.Auth.RedirectUrl)
@@ -132,7 +135,7 @@ func LoadConfig(path string) (Config, error) {
 	}
 
 	if apiUrl.Scheme == "http" {
-		log.Println("warning: service is used unsecure protocol HTTP instead HTTPS")
+		log.Println("warning: service configures on unsecure protocol HTTP instead of HTTPS")
 	}
 
 	if err := normalizeCORSConfig(&config.CORS); err != nil {

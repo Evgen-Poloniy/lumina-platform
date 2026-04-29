@@ -15,7 +15,7 @@ type Server struct {
 }
 
 // Create new http server
-func NewServer(config *config.ServerConfig, handler http.Handler) *Server {
+func NewServer(config *config.HttpServerConfig, handler http.Handler) *Server {
 	return &Server{
 		httpServer: &http.Server{
 			Addr:           config.Host + ":" + config.Port,

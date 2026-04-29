@@ -31,9 +31,9 @@ import (
 // @version         1.0
 // @description     API service for interacting with LLM.
 // @description     Provides health check and request execution endpoints.
-// @host            localhost:3500
+// @host            localhost:8080
 // @BasePath        /
-// @schemes         http
+// @schemes         https
 // @securityDefinitions.apikey ApiKeyAuth
 // @in header
 // @name X-API-Key
@@ -107,11 +107,11 @@ func Run() {
 	v1.NewRouter(router, v1Handler)
 
 	// Initialize server
-	server := httpserver.NewServer(&config.Server, router)
+	server := httpserver.NewServer(&config.HttpServer, router)
 
 	// Launching server in goroutine
 	go func() {
-		logger.Infof("server is running on %s:%s", config.Server.Host, config.Server.Port)
+		logger.Infof("server is running on %s:%s", config.HttpServer.Host, config.HttpServer.Port)
 		if err := server.Start(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			logger.Errorf("server error: %v", err)
 		}
