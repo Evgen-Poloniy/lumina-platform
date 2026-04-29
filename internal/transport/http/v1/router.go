@@ -13,7 +13,6 @@ func NewRouter(router *gin.Engine, handler *Handler) {
 	// )
 
 	oidcAuthMiddleware, err := middleware.OIDCAuthMiddleware(
-		handler.config.Auth.JwtSecret,
 		handler.config.Auth.ClientID,
 		handler.config.Auth.IdpBaseUrl+"/realms/"+handler.config.Auth.Realm,
 	)

@@ -24,7 +24,7 @@ type ClientRoles struct {
 }
 
 // OIDCAuthMiddleware is used for validation of access token
-func OIDCAuthMiddleware(jwtSecret string, clientID string, issuer string) (gin.HandlerFunc, error) {
+func OIDCAuthMiddleware(clientID string, issuer string) (gin.HandlerFunc, error) {
 	provider, err := oidc.NewProvider(context.Background(), issuer)
 	if err != nil {
 		return nil, err
