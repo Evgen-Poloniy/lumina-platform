@@ -30,7 +30,7 @@ func NewRouter(router *gin.Engine, handler *Handler) {
 	}
 
 	v1 := router.Group("/api/v1")
-	v1.Use( /*apiKeyMiddeware.APIKeyAuth(apiKeyHash)*/ )
+	// v1.Use(middleware.APIKeyAuth(handler.config.Auth.APIKeyHash))
 	{
 		auth := v1.Group("/auth")
 		{
