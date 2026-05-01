@@ -12,8 +12,6 @@ import (
 type Cacher interface {
 	Write(ctx context.Context, key string, value interface{}, expiration time.Duration) error
 	Read(ctx context.Context, key string) (string, error)
-	IncrementValue(ctx context.Context, key string) (int64, error)
-	SetTTL(ctx context.Context, key string, expiration time.Duration) error
 }
 
 type Cache struct {

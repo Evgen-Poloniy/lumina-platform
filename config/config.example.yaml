@@ -16,11 +16,6 @@ logger:
   files:
     - filepath
 
-# Options for rate limiter into middleware
-rate_limitter:
-  req_per_sec: 1
-  use_x_forwarded_for: false
-
 # API information
 info:
   service: Lumina platform

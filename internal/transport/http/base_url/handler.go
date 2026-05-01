@@ -7,16 +7,14 @@ import (
 
 // Handler
 type Handler struct {
-	llm         service.LLM
-	rateLimiter service.RateLimiter
-	config      *config.Config
+	llm    service.LLM
+	config *config.Config
 }
 
 // NewHandler creates a new Handler with the given service
-func NewHandler(llm service.LLM, rateLimiter service.RateLimiter, config *config.Config) *Handler {
+func NewHandler(llm service.LLM, config *config.Config) *Handler {
 	return &Handler{
-		llm:         llm,
-		rateLimiter: rateLimiter,
-		config:      config,
+		llm:    llm,
+		config: config,
 	}
 }

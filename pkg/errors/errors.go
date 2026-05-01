@@ -29,9 +29,5 @@ var (
 	ErrForbidden             = errors.New("access forbidden")
 )
 
-// Rate limit errors
-var ErrRateLimitInternal = errors.New("rate limit error")
-var ErrRateLimit = errors.New("rate limit exceeded")
-
 // Cache errors
 var ErrCacheMiss = errors.New("cache does not contain required value")

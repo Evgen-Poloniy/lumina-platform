@@ -33,12 +33,6 @@ type (
 		Files  []string `yaml:"files"`
 	}
 
-	// RateLimiterConfig is the config for request rate limiter
-	RateLimiterConfig struct {
-		RequestsPerSecond int  `yaml:"req_per_sec" env-default:"1" validate:"gte=1,lte=10"`
-		UseXForwardedFor  bool `yaml:"use_x_forwarded_for"`
-	}
-
 	// APIInfo includes information about service by URL '/'
 	APIInfo struct {
 		ServiceName string `yaml:"service"`
@@ -85,15 +79,14 @@ type (
 
 	// Config is the structure for save service config
 	Config struct {
-		Logger         LoggerConfig      `yaml:"logger"`
-		HttpServer     HttpServerConfig  `yaml:"http_server"`
-		RateLimiter    RateLimiterConfig `yaml:"rate_limiter"`
-		Info           APIInfo           `yaml:"info"`
-		CORS           CORSConfig        `yaml:"cors"`
-		Auth           AuthConfig        `yaml:"auth"`
-		Authz          AuthzConfig       `yaml:"authz"`
-		Cache          CacheConfig       `yaml:"cache"`
-		TrustedProxies []string          `yaml:"trusted_proxies"`
+		Logger         LoggerConfig     `yaml:"logger"`
+		HttpServer     HttpServerConfig `yaml:"http_server"`
+		Info           APIInfo          `yaml:"info"`
+		CORS           CORSConfig       `yaml:"cors"`
+		Auth           AuthConfig       `yaml:"auth"`
+		Authz          AuthzConfig      `yaml:"authz"`
+		Cache          CacheConfig      `yaml:"cache"`
+		TrustedProxies []string         `yaml:"trusted_proxies"`
 	}
 )
 

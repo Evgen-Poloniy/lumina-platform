@@ -27,11 +27,6 @@ type OAuth2 interface {
 	GetVerifier(ctx context.Context, state string) (string, error)
 }
 
-// RateLimiter
-type RateLimiter interface {
-	RateLimitIsExceeded(ctx context.Context, key string) (bool, error)
-}
-
 type Service struct {
 	LLM
 	OAuth2

@@ -99,8 +99,7 @@ func Run() {
 	gateway := gateway.NewGateway(lumina, authConfig, logger)
 	llm := service.NewLLMService(gateway.LLM, logger)
 	auth := service.NewAuthService(gateway.OAuth2, cache.Cacher, authConfig, logger)
-	rate := service.NewRateLimitService(cache, config.RateLimiter.RequestsPerSecond, logger)
-	baseHandler := baseurl.NewHandler(llm, rate, &config)
+	baseHandler := baseurl.NewHandler(llm, &config)
 	v1Handler := v1.NewHandler(llm, auth, authConfig, &config, logger)
 
 	router := baseurl.NewRouter(baseHandler, logger)
