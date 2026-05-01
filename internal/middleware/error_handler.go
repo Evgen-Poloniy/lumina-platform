@@ -17,7 +17,7 @@ func ErrorHandler() gin.HandlerFunc {
 			statusCode := c.MustGet("status_code").(int)
 			code := c.MustGet("code").(string)
 
-			c.AbortWithStatusJSON(statusCode, dto.ErrorResponse{
+			c.AbortWithStatusJSON(statusCode, dto.ResponseError{
 				Error: dto.Error{
 					Code:    code,
 					Message: err.Error(),
@@ -63,7 +63,7 @@ func ErrorHandler() gin.HandlerFunc {
 		c.Set("status_code", statusCode)
 		c.Set("code", code)
 
-		c.JSON(statusCode, dto.ErrorResponse{
+		c.JSON(statusCode, dto.ResponseError{
 			Error: dto.Error{
 				Code:    code,
 				Message: err.Error(),

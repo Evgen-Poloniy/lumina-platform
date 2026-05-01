@@ -9,6 +9,15 @@ import (
 	"golang.org/x/oauth2"
 )
 
+// login godoc
+// @Summary      OAuth2 login redirect
+// @Description  Initiates OAuth2 authorization flow (PKCE). Generates state + code verifier and redirects user to Identity Provider login page
+// @Tags         auth
+// @Accept       json
+// @Produce      json
+// @Success      302  "Redirect to Identity Provider login page"
+// @Failure      500  {object}  dto.ResponseError  "Internal server error"
+// @Router       /api/v1/auth/login [get]
 func (h *Handler) login(c *gin.Context) {
 	// Generate state for defense from CSRF attacks
 	state, err := pkce.GenerateVerifier()

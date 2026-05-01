@@ -29,13 +29,13 @@ import (
 // @title           Lumina Platform API
 // @version         1.0
 // @description     API service for interacting with LLM.
-// @description     Provides health check and request execution endpoints.
+// @description     Provides access for question-answering with the LLM.
 // @host            localhost:8080
 // @BasePath        /
-// @schemes         https
-// @securityDefinitions.apikey ApiKeyAuth
+// @schemes         http
+// @securityDefinitions.apikey BearerAuth
 // @in header
-// @name X-API-Key
+// @name Authorization
 func Run() {
 	configPath := os.Getenv("CONFIG_PATH")
 	if configPath == "" {
