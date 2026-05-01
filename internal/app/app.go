@@ -21,7 +21,6 @@ import (
 	"time"
 
 	"github.com/nexula-rg/go-lumina"
-	"golang.org/x/crypto/bcrypt"
 	"golang.org/x/oauth2"
 
 	_ "lumina-platform/docs"
@@ -47,13 +46,6 @@ func Run() {
 	if err != nil {
 		log.Fatalf("error when loading config: %v", err)
 	}
-
-	apiKeyHash, err := bcrypt.GenerateFromPassword([]byte(config.Auth.APIKey), bcrypt.DefaultCost)
-	if err != nil {
-		log.Fatalf("error when generation API_KEY hash: %v", err)
-	}
-
-	config.Auth.APIKeyHash = apiKeyHash
 
 	loggerConfig := logger.Config{
 		Level:  config.Logger.Level,

@@ -64,8 +64,6 @@ type (
 		ClientID     string `yaml:"client_id" env-required:"true"`
 		ClientSecret string `env:"CLIENT_SECRET" env-required:"true"`
 		RedirectUrl  string `yaml:"redirect_url" env-required:"true"`
-		APIKey       string `env:"API_KEY" env-required:"true"`
-		APIKeyHash   []byte
 		LuminaAPIKey string `env:"LUMINA_API_KEY" env-required:"true"`
 	}
 

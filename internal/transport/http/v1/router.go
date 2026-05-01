@@ -7,11 +7,6 @@ import (
 )
 
 func NewRouter(router *gin.Engine, handler *Handler) {
-	// apiKeyMiddeware := middleware.NewApiKeyAuthMiddleware(
-	// 	handler.config.Auth.APIKeyHash,
-	// 	handler.logger,
-	// )
-
 	oidcAuthMiddleware, err := middleware.OIDCAuthMiddleware(
 		handler.config.Auth.ClientID,
 		handler.config.Auth.IdpBaseUrl+"/realms/"+handler.config.Auth.Realm,
@@ -29,11 +24,11 @@ func NewRouter(router *gin.Engine, handler *Handler) {
 	}
 
 	v1 := router.Group("/api/v1")
-	// v1.Use(middleware.APIKeyAuth(handler.config.Auth.APIKeyHash))
 	{
 		auth := v1.Group("/auth")
 		{
 			auth.GET("/login", handler.login)
+			auth.GET("/admin", handler.admin)
 			auth.GET("/logout", handler.logout)
 			auth.GET("/callback", handler.callback)
 			auth.POST("/token", handler.refreshToken)
