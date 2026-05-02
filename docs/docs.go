@@ -156,7 +156,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/auth/refresh": {
+        "/api/v1/auth/token": {
             "post": {
                 "description": "Exchanges refresh token for a new access token",
                 "consumes": [
@@ -426,12 +426,7 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "error": {
-                    "description": "Wrapped error object",
-                    "allOf": [
-                        {
-                            "$ref": "#/definitions/internal_dto.Error"
-                        }
-                    ]
+                    "$ref": "#/definitions/internal_dto.Error"
                 }
             }
         },
@@ -439,11 +434,9 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "code": {
-                    "description": "Machine-readable error code",
                     "type": "string"
                 },
                 "message": {
-                    "description": "Human-readable error message",
                     "type": "string"
                 }
             }
@@ -463,9 +456,9 @@ var SwaggerInfo = &swag.Spec{
 	Version:          "1.0",
 	Host:             "localhost:8080",
 	BasePath:         "/",
-	Schemes:          []string{"https"},
+	Schemes:          []string{"http"},
 	Title:            "Lumina Platform API",
-	Description:      "API service for interacting with LLM.\nProvides health check and request execution endpoints.",
+	Description:      "API service for interacting with LLM.\nProvides access for question-answering with the LLM.",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",
