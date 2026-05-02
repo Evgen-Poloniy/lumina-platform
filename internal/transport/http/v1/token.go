@@ -19,7 +19,7 @@ import (
 // @Failure      400      {object}  dto.ResponseError  "Invalid request body or missing refresh token"
 // @Failure      401      {object}  dto.ResponseError  "Invalid or expired refresh token"
 // @Failure      500      {object}  dto.ResponseError  "Internal server error"
-// @Router       /api/v1/auth/refresh [post]
+// @Router       /api/v1/auth/token [post]
 func (h *Handler) refreshToken(c *gin.Context) {
 	var refreshToken dto.RefreshToken
 	if err := c.ShouldBindJSON(&refreshToken); err != nil {
