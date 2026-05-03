@@ -64,7 +64,7 @@ func (a *AuthService) RefreshToken(ctx context.Context, refreshToken string) (*d
 // SaveVerifier is used for save verifier at endpoint /login and
 // transmit verifier to endpoint /callback
 func (a *AuthService) SaveVerifier(ctx context.Context, state string, verifier string) error {
-	return a.cache.Write(ctx, state, verifier, time.Second*30)
+	return a.cache.Write(ctx, state, verifier, time.Second*300)
 }
 
 // GetVerifier is used for get verifier from cache into endpoint /callback
