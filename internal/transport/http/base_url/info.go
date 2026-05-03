@@ -8,18 +8,18 @@ import (
 )
 
 // health godoc
-// @Summary      Information
-// @Description  Get information about service
+// @Summary      Service information
+// @Description  Returns runtime metadata about the service (name, version, description, docs path, status)
 // @Tags         info
 // @Produce      json
-// @Success      200  {object}  dto.Health  "API status ok"
+// @Success      200  {object}  dto.ResponseData{data=dto.Info}  "Service information"
 // @Router       / [get]
 func (h *Handler) info(c *gin.Context) {
 	c.JSON(http.StatusOK, dto.Info{
-		ServiceName: h.config.ServiceName,
-		Version:     h.config.Version,
-		Description: h.config.Description,
-		ApiDocsPath: h.config.APIDocsPath,
+		ServiceName: h.config.Info.ServiceName,
+		Version:     h.config.Info.Version,
+		Description: h.config.Info.Description,
+		ApiDocsPath: h.config.Info.APIDocsPath,
 		Status:      "running",
 	})
 }

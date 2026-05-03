@@ -5,12 +5,14 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"lumina-platform/internal/cache"
 	"lumina-platform/internal/config"
 	"lumina-platform/internal/gateway"
 	httpserver "lumina-platform/internal/server/http"
 	"lumina-platform/internal/service"
 	baseurl "lumina-platform/internal/transport/http/base_url"
 	v1 "lumina-platform/internal/transport/http/v1"
+	"lumina-platform/pkg/database"
 	"lumina-platform/pkg/logger"
 	"net/http"
 	"os"
@@ -19,7 +21,7 @@ import (
 	"time"
 
 	"github.com/nexula-rg/go-lumina"
-	"golang.org/x/crypto/bcrypt"
+	"golang.org/x/oauth2"
 
 	_ "lumina-platform/docs"
 )
@@ -27,13 +29,13 @@ import (
 // @title           Lumina Platform API
 // @version         1.0
 // @description     API service for interacting with LLM.
-// @description     Provides health check and request execution endpoints.
-// @host            localhost:3500
+// @description     Provides access for question-answering with the LLM.
+// @host            localhost:8080
 // @BasePath        /
 // @schemes         http
-// @securityDefinitions.apikey ApiKeyAuth
+// @securityDefinitions.apikey BearerAuth
 // @in header
-// @name X-API-Key
+// @name Authorization
 func Run() {
 	configPath := os.Getenv("CONFIG_PATH")
 	if configPath == "" {
@@ -43,11 +45,6 @@ func Run() {
 	config, err := config.LoadConfig(configPath)
 	if err != nil {
 		log.Fatalf("error when loading config: %v", err)
-	}
-
-	apiKeyHash, err := bcrypt.GenerateFromPassword([]byte(config.APIKey), bcrypt.DefaultCost)
-	if err != nil {
-		log.Fatalf("error when generation API_KEY hash: %v", err)
 	}
 
 	loggerConfig := logger.Config{
@@ -67,26 +64,53 @@ func Run() {
 		}
 	}()
 
-	client, err := lumina.NewClient(config.LuminaAPIKey)
+	rdb, err := database.NewRedisClient(&config.Cache)
 	if err != nil {
-		logger.Fatal(err.Error())
+		logger.Fatalf("error: %v", err)
+	}
+	defer func() {
+		err := rdb.Close()
+		if err != nil {
+			logger.Errorf("error when closing cache: %v", err)
+		}
+
+		logger.Info("cache database successful closed")
+	}()
+
+	lumina, err := lumina.NewClient(config.Auth.LuminaAPIKey)
+	if err != nil {
+		logger.Fatalf("error: %v", err)
+	}
+
+	authConfig := &oauth2.Config{
+		ClientID:     config.Auth.ClientID,
+		ClientSecret: config.Auth.ClientSecret,
+		Endpoint: oauth2.Endpoint{
+			AuthURL:   config.Auth.IdpBaseUrl + "/realms/" + config.Auth.Realm + "/protocol/" + config.Auth.Protocol + "/auth",
+			TokenURL:  config.Auth.IdpBaseUrl + "/realms/" + config.Auth.Realm + "/protocol/" + config.Auth.Protocol + "/token",
+			AuthStyle: oauth2.AuthStyleInParams,
+		},
+		RedirectURL: config.Auth.RedirectUrl,
+		Scopes:      []string{"openid", "profile", "email"},
 	}
 
 	// Initialize all layers: model, service, handler
-	gateway := gateway.NewGateway(client, logger)
-	service := service.NewLLMService(gateway, logger)
-	baseHandler := baseurl.NewHandler(service, &config.Info)
-	v1Handler := v1.NewHandler(service)
+	cache := cache.NewCache(rdb, logger)
+	gateway := gateway.NewGateway(lumina, authConfig, logger)
+	llm := service.NewLLMService(gateway.LLM, logger)
+	auth := service.NewAuthService(gateway.OAuth2, cache.Cacher, authConfig, logger)
+	baseHandler := baseurl.NewHandler(llm, &config)
+	v1Handler := v1.NewHandler(llm, auth, authConfig, &config, logger)
 
-	router := baseurl.NewRouter(baseHandler, logger, &config.RateLimiter, &config.CORS)
-	v1.NewRouter(router, v1Handler, apiKeyHash)
+	router := baseurl.NewRouter(baseHandler, logger)
+	v1.NewRouter(router, v1Handler)
 
 	// Initialize server
-	server := httpserver.NewServer(&config.Server, router)
+	server := httpserver.NewServer(&config.HttpServer, router)
 
 	// Launching server in goroutine
 	go func() {
-		logger.Infof("server is running on %s:%s", config.Server.Host, config.Server.Port)
+		logger.Infof("server is running on %s:%s", config.HttpServer.Host, config.HttpServer.Port)
 		if err := server.Start(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			logger.Errorf("server error: %v", err)
 		}

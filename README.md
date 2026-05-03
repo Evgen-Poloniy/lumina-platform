@@ -10,31 +10,46 @@ Version:
 
 ## Overview
 
-The service provides an HTTP API that allows you to:
+The service provides an HTTPS API that allows you to:
 - Check the API status
-- Send a requests to the LLM
+- Make authentication into the service
+- Make authorization into the service
+- Send a requests to the LLM after successful authorization
 
 ## API Endpoints
 
 | Method | Endpoint                     | Description                                                 |
 |--------|------------------------------|-------------------------------------------------------------|
 | GET    | `/health`                    | Check the API status                                        |
+| GET    | `/api/v1/auth/login`         | Login into the service                                      |
+| GET    | `/api/v1/auth/logout`        | Logout from the service                                     |
 | POST   | `/api/v1/chat`               | Send a request to the LLM                                   |
 
 ## Example requests for Lumina platform
 
 1) GET /health
 ```bash
-curl -X GET http://localhost:8080/health
+curl -X GET https://localhost:8080/health
 ```
 
-2) POST /api/v1/chat
+2) GET /api/v1/auth/login
 ```bash
-curl -X POST http://localhost:8080/api/v1/chat \
+curl -X GET https://localhost:8080/api/v1/auth/login
+```
+
+3) GET /api/v1/auth/logout
+```bash
+curl -X GET https://localhost:8080/api/v1/auth/logout
+```
+
+4) POST /api/v1/chat
+```bash
+curl -X POST https://localhost:8080/api/v1/chat \
   -H "Content-Type: application/json" \
   -d '{
     "question": "question",
-  }'
+  }' \
+  -H "Authentication: Bearer <access token>"
 ```
 
 ## Deploy Lumina platform
@@ -64,15 +79,23 @@ make
 export CONFIG_PATH="config/config.yaml" \
   export API_POST="localhost" \
   export API_PORT="8080" \
-  export LUMINA_URL="http://localhost:8080"
+  export LUMINA_URL="http://localhost:5600"
+  export LUMINA_API_KEY=12345
+  export CLIENT_SECRET=12345
+  export JWT_SECRET=12345
+  export CACHE_HOST=localhost
+  export CACHE_PORT=6379
+  export CASHE_PASSWORD=12345
 ```
 
-4) Launch Lumina platform
+4) Create TLS certificate and move it into folder 'cert'
+
+5) Launch Lumina platform
 ```bash
 make launch
 ```
 
-5) Run Lumina platform without local executable file
+6) Run Lumina platform without local executable file
 ```bash
 make run
 ```
@@ -100,7 +123,8 @@ make build-image
 3) Run container
 ```bash
 docker run --name lumina-platform \
-  -v "$PWD/config:/lumina-platform/config" \
+  -v "$PWD/config:/app/config" \
+  -v "$PWD/cert:/app/cert" \
   --env-file config/.env \
   -p 8080:8080 \
   lumina-platform-image
@@ -135,12 +159,3 @@ or
 ```bash
 make stop
 ```
-
-## Testing
-
-1) Launch integration tests
-```bash
-go test ./test... -v -count=1
-```
-
-> Required real connection with Lumina REST API

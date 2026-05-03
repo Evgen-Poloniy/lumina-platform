@@ -6,6 +6,7 @@ import (
 	"lumina-platform/pkg/logger"
 
 	"github.com/nexula-rg/go-lumina"
+	"golang.org/x/oauth2"
 )
 
 // LLM is the interface for making API LLM request
@@ -17,14 +18,22 @@ type LLM interface {
 	MakeRequestCtx(ctx context.Context, req *dto.Question) (string, error)
 }
 
-// Gateway to API LLM
+// Auth is the interface for interact with identity provider service
+type OAuth2 interface {
+	ExchangeCodeForToken(ctx context.Context, code string, opts ...oauth2.AuthCodeOption) (*oauth2.Token, error)
+	RefreshToken(ctx context.Context, refreshToken string) (*oauth2.Token, error)
+}
+
+// Gateway to API LLM and IdP
 type Gateway struct {
 	LLM
+	OAuth2
 }
 
 // NewGateway is the constructor for Gateway
-func NewGateway(client *lumina.Client, logger logger.Logger) *Gateway {
+func NewGateway(client *lumina.Client, authConfig *oauth2.Config, logger logger.Logger) *Gateway {
 	return &Gateway{
-		LLM: NewLLMGateway(client, logger),
+		LLM:    NewLLMGateway(client, logger),
+		OAuth2: NewKeycloakGateway(authConfig, logger),
 	}
 }

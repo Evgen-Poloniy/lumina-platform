@@ -2,12 +2,11 @@ package middleware
 
 import (
 	"fmt"
+	"lumina-platform/pkg/logger"
 	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
-
-	"lumina-platform/pkg/logger"
 )
 
 func Logger(logger logger.Logger) gin.HandlerFunc {

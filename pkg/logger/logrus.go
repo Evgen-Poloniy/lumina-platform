@@ -48,7 +48,7 @@ func NewLogrusLogger(config *Config) (Logger, error) {
 	case FatalLevel:
 		l.SetLevel(logrus.FatalLevel)
 	default:
-		l.SetLevel(logrus.InfoLevel)
+		l.SetLevel(logrus.WarnLevel)
 	}
 
 	// Set logger on output stream (Stdout, Stderr, Files)

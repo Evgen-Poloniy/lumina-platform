@@ -8,11 +8,14 @@ import (
 
 // Wrapper for http server
 type Server struct {
-	httpServer *http.Server
+	httpServer  *http.Server
+	certFile    string
+	keyFile     string
+	isUsedHttps bool
 }
 
 // Create new http server
-func NewServer(config *config.ServerConfig, handler http.Handler) *Server {
+func NewServer(config *config.HttpServerConfig, handler http.Handler) *Server {
 	return &Server{
 		httpServer: &http.Server{
 			Addr:           config.Host + ":" + config.Port,
@@ -21,11 +24,18 @@ func NewServer(config *config.ServerConfig, handler http.Handler) *Server {
 			ReadTimeout:    config.ReadTimeout,
 			WriteTimeout:   config.WriteTimeout,
 		},
+		certFile:    config.CertFile,
+		keyFile:     config.KeyFile,
+		isUsedHttps: config.IsUsedHttps,
 	}
 }
 
 // Launch http server
 func (s *Server) Start() error {
+	if s.isUsedHttps {
+		return s.httpServer.ListenAndServeTLS(s.certFile, s.keyFile)
+	}
+
 	return s.httpServer.ListenAndServe()
 }
 

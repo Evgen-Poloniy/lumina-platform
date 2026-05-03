@@ -2,22 +2,27 @@ package config
 
 import (
 	"errors"
+	"fmt"
+	"log"
+	"net/url"
 	"time"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/ilyakaznacheev/cleanenv"
-	"golang.org/x/time/rate"
 )
 
 type (
 	// Config with tags from cleanenv library
-	ServerConfig struct {
+	HttpServerConfig struct {
 		Host                    string        `env:"API_HOST" env-required:"true"`
 		Port                    string        `env:"API_PORT" env-required:"true"`
 		MaxHeaderBytes          int           `yaml:"max_header_bytes" env-default:"1048576"`
 		ReadTimeout             time.Duration `yaml:"read_timeout" env-default:"4s"`
 		WriteTimeout            time.Duration `yaml:"write_timeout" env-default:"10s"`
 		TimeForGracefulShutdown time.Duration `yaml:"time_for_graceful_shutdown" env-default:"10s"`
+		CertFile                string        `yaml:"cert_file"`
+		KeyFile                 string        `yaml:"key_file"`
+		IsUsedHttps             bool          `yaml:"is_used_https"`
 	}
 
 	// LoggerConfig is the config for logger
@@ -26,14 +31,6 @@ type (
 		Format string   `yaml:"format" env-default:"json" validate:"oneof=text json"`
 		Output string   `yaml:"output" env-default:"stdout" validate:"oneof=stdout stderr"`
 		Files  []string `yaml:"files"`
-	}
-
-	// RateLimiterConfig is the config for request rate limiter
-	RateLimiterConfig struct {
-		RequestsPerSecond rate.Limit    `yaml:"req_per_sec" env-default:"1" validate:"gte=1,lte=10"`
-		BurstSize         int           `yaml:"burst_size" env-default:"5" validate:"gte=1,lte=10"`
-		ClientTTL         time.Duration `yaml:"client_ttl" env-default:"3m" validate:"gte=1m,lte=5m"`
-		CleanupInterval   time.Duration `yaml:"cleanup_interval" env-default:"1m" validate:"gte=10s,lte=3m"`
 	}
 
 	// APIInfo includes information about service by URL '/'
@@ -53,15 +50,43 @@ type (
 		MaxAge           time.Duration `yaml:"max_age" validate:"required,gte=1m,lte=24h"`
 	}
 
+	// AuthConfig is the structure for save authentication config
+	AuthConfig struct {
+		IdpBaseUrl   string `yaml:"idp_base_url" env-required:"true"`
+		Realm        string `yaml:"realm" env-required:"true"`
+		Protocol     string `yaml:"protocol" env-required:"true"`
+		ClientID     string `yaml:"client_id" env-required:"true"`
+		ClientSecret string `env:"CLIENT_SECRET" env-required:"true"`
+		RedirectUrl  string `yaml:"redirect_url" env-required:"true"`
+		LuminaAPIKey string `env:"LUMINA_API_KEY" env-required:"true"`
+	}
+
+	// AuthzConfig is the structure for save authorization config
+	AuthzConfig struct {
+		ConfigPath string `yaml:"config_path" env-required:"true"`
+		PolicyPath string `yaml:"policy_path" env-required:"true"`
+	}
+
+	// CacheConfig is the structure for save cache config
+	CacheConfig struct {
+		Host         string        `env:"CACHE_HOST" env-required:"true"`
+		Port         string        `env:"CACHE_PORT" env-required:"true"`
+		Password     string        `env:"CACHE_PASSWORD" env-required:"true"`
+		DialTimeout  time.Duration `yaml:"dial_timeout" env-default:"1s" validate:"gte=10ms,lte=5s"`
+		ReadTimeout  time.Duration `yaml:"read_timeout" env-default:"1s" validate:"gte=10ms,lte=5s"`
+		WriteTimeout time.Duration `yaml:"write_timeout" env-default:"1s" validate:"gte=10ms,lte=5s"`
+	}
+
 	// Config is the structure for save service config
 	Config struct {
-		Logger       LoggerConfig      `yaml:"logger"`
-		Server       ServerConfig      `yaml:"server"`
-		RateLimiter  RateLimiterConfig `yaml:"rate_limiter"`
-		Info         APIInfo           `yaml:"info"`
-		CORS         CORSConfig        `yaml:"cors"`
-		APIKey       string            `env:"API_KEY" env-required:"true"`
-		LuminaAPIKey string            `env:"LUMINA_API_KEY" env-required:"true"`
+		Logger         LoggerConfig     `yaml:"logger"`
+		HttpServer     HttpServerConfig `yaml:"http_server"`
+		Info           APIInfo          `yaml:"info"`
+		CORS           CORSConfig       `yaml:"cors"`
+		Auth           AuthConfig       `yaml:"auth"`
+		Authz          AuthzConfig      `yaml:"authz"`
+		Cache          CacheConfig      `yaml:"cache"`
+		TrustedProxies []string         `yaml:"trusted_proxies"`
 	}
 )
 
@@ -75,6 +100,32 @@ func LoadConfig(path string) (Config, error) {
 	validate := validator.New()
 	if err := validate.Struct(config); err != nil {
 		return Config{}, err
+	}
+
+	if config.HttpServer.IsUsedHttps {
+		if config.HttpServer.CertFile == "" || config.HttpServer.KeyFile == "" {
+			return Config{}, errors.New("TLS certificates must be specified in production mode")
+		}
+	} else {
+		log.Println("warning: server configures on unsecure protocol HTTP instead of HTTPS")
+	}
+
+	idpUrl, err := url.Parse(config.Auth.IdpBaseUrl)
+	if err != nil {
+		return Config{}, fmt.Errorf("failed to determine protocol: %w", err)
+	}
+
+	if idpUrl.Scheme == "http" {
+		log.Println("warning: identity provider configures on unsecure protocol HTTP instead of HTTPS")
+	}
+
+	apiUrl, err := url.Parse(config.Auth.RedirectUrl)
+	if err != nil {
+		return Config{}, fmt.Errorf("failed to determine protocol: %w", err)
+	}
+
+	if apiUrl.Scheme == "http" {
+		log.Println("warning: service configures on unsecure protocol HTTP instead of HTTPS")
 	}
 
 	if err := normalizeCORSConfig(&config.CORS); err != nil {

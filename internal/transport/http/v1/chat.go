@@ -14,20 +14,17 @@ import (
 // @Tags         llm
 // @Accept       json
 // @Produce      json
+// @Security     BearerAuth
 // @Param        request  body      dto.Question  true  "LLM request payload"
-// @Success      200      {object}  dto.DataResponse{data=dto.Answer}   "Generated answer"
-// @Failure      400      {object}  dto.ErrorResponse{error=dto.Error}  "Invalid request body"
-// @Failure      401      {object}  dto.ErrorResponse{error=dto.Error}  "Unauthorized – missing or invalid API key"
-// @Failure      403      {object}  dto.ErrorResponse{error=dto.Error}  "Forbidden – insufficient permissions"
-// @Failure      500      {object}  dto.ErrorResponse{error=dto.Error}  "Internal server error"
-// @Failure      502      {object}  dto.ErrorResponse{error=dto.Error}  "Bad gateway"
-// @Failure      503      {object}  dto.ErrorResponse{error=dto.Error}  "LLM service unavailable"
-// @Failure      504      {object}  dto.ErrorResponse{error=dto.Error}  "Gateway timeout"
-// @Security     ApiKeyAuth
+// @Success      200      {object}  dto.ResponseData{data=dto.Answer}   "Generated answer"
+// @Failure      400      {object}  dto.ResponseError  "Invalid request body"
+// @Failure      401      {object}  dto.ResponseError  "Unauthorized – missing or invalid access token"
+// @Failure      403      {object}  dto.ResponseError  "Forbidden – insufficient permissions"
+// @Failure      500      {object}  dto.ResponseError  "Internal server error"
+// @Failure      503      {object}  dto.ResponseError  "LLM service unavailable"
+// @Failure      504      {object}  dto.ResponseError  "Gateway timeout"
 // @Router       /api/v1/chat [post]
 func (h *Handler) chat(c *gin.Context) {
-	ctx := c.Request.Context()
-
 	var req dto.Question
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.Error(&errs.AppError{
@@ -38,12 +35,12 @@ func (h *Handler) chat(c *gin.Context) {
 		return
 	}
 
-	answer, err := h.service.MakeRequestCtx(ctx, &req)
+	answer, err := h.llm.MakeRequestCtx(c.Request.Context(), &req)
 	if err != nil {
 		c.Error(err)
 		return
 	}
 	response := dto.Answer{Answer: answer}
 
-	c.JSON(http.StatusOK, dto.DataResponse{Data: response})
+	c.JSON(http.StatusOK, dto.ResponseData{Data: response})
 }

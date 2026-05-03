@@ -17,7 +17,7 @@ func ErrorHandler() gin.HandlerFunc {
 			statusCode := c.MustGet("status_code").(int)
 			code := c.MustGet("code").(string)
 
-			c.AbortWithStatusJSON(statusCode, dto.ErrorResponse{
+			c.AbortWithStatusJSON(statusCode, dto.ResponseError{
 				Error: dto.Error{
 					Code:    code,
 					Message: err.Error(),
@@ -48,12 +48,6 @@ func ErrorHandler() gin.HandlerFunc {
 		} else if appError, ok := errors.AsType[*errs.AppError](err); ok {
 			statusCode = appError.StatusCode
 			code = appError.Code
-		} else if errors.Is(err, errs.ErrMissingAPIKey) {
-			statusCode = http.StatusUnauthorized
-			code = "MISSING_API_KEY"
-		} else if errors.Is(err, errs.ErrInvalidAPIKey) {
-			statusCode = http.StatusUnauthorized
-			code = "INVALID_API_KEY"
 		} else if c.Writer.Status() == http.StatusNotFound {
 			statusCode = http.StatusNotFound
 			code = "NOT_FOUND"
@@ -69,7 +63,7 @@ func ErrorHandler() gin.HandlerFunc {
 		c.Set("status_code", statusCode)
 		c.Set("code", code)
 
-		c.JSON(statusCode, dto.ErrorResponse{
+		c.JSON(statusCode, dto.ResponseError{
 			Error: dto.Error{
 				Code:    code,
 				Message: err.Error(),

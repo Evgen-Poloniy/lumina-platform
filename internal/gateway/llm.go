@@ -8,6 +8,7 @@ import (
 	"github.com/nexula-rg/go-lumina"
 )
 
+// LLMGateway is the implementation for interface LLM
 type LLMGateway struct {
 	client *lumina.Client
 	logger logger.Logger

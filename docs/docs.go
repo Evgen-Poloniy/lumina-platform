@@ -17,19 +17,204 @@ const docTemplate = `{
     "paths": {
         "/": {
             "get": {
-                "description": "Get information about service",
+                "description": "Returns runtime metadata about the service (name, version, description, docs path, status)",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "info"
                 ],
-                "summary": "Information",
+                "summary": "Service information",
                 "responses": {
                     "200": {
-                        "description": "API status ok",
+                        "description": "Service information",
                         "schema": {
-                            "$ref": "#/definitions/dto.Health"
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/dto.ResponseData"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dto.Info"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/callback": {
+            "get": {
+                "description": "Handles OAuth2 authorization callback from Identity Provider. Exchanges authorization code for access token using PKCE verifier",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "OAuth2 callback",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Authorization code received from IdP redirect",
+                        "name": "code",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "OAuth2 state parameter for CSRF protection",
+                        "name": "state",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Access token response",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/dto.ResponseData"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dto.OAuth2Token"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Missing or invalid query parameters",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ResponseError"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error (cache miss, token exchange failure)",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ResponseError"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/login": {
+            "get": {
+                "description": "Initiates OAuth2 authorization flow (PKCE). Generates state + code verifier and redirects user to Identity Provider login page",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "OAuth2 login redirect",
+                "responses": {
+                    "302": {
+                        "description": "Redirect to Identity Provider login page"
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ResponseError"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/logout": {
+            "get": {
+                "description": "Redirects user to Identity Provider logout endpoint to terminate session",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Logout user",
+                "responses": {
+                    "302": {
+                        "description": "Redirect to Identity Provider logout page"
+                    }
+                }
+            }
+        },
+        "/api/v1/auth/token": {
+            "post": {
+                "description": "Exchanges refresh token for a new access token",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Refresh access token",
+                "parameters": [
+                    {
+                        "description": "Refresh token payload",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.RefreshToken"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "New access token response",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/dto.ResponseData"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/dto.OAuth2Token"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request body or missing refresh token",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ResponseError"
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid or expired refresh token",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ResponseError"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ResponseError"
                         }
                     }
                 }
@@ -39,7 +224,7 @@ const docTemplate = `{
             "post": {
                 "security": [
                     {
-                        "ApiKeyAuth": []
+                        "BearerAuth": []
                     }
                 ],
                 "description": "Sends user prompt to LLM service and returns generated response when ready",
@@ -70,7 +255,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/dto.DataResponse"
+                                    "$ref": "#/definitions/dto.ResponseData"
                                 },
                                 {
                                     "type": "object",
@@ -86,127 +271,37 @@ const docTemplate = `{
                     "400": {
                         "description": "Invalid request body",
                         "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/dto.ErrorResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "$ref": "#/definitions/dto.Error"
-                                        }
-                                    }
-                                }
-                            ]
+                            "$ref": "#/definitions/dto.ResponseError"
                         }
                     },
                     "401": {
-                        "description": "Unauthorized – missing or invalid API key",
+                        "description": "Unauthorized – missing or invalid access token",
                         "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/dto.ErrorResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "$ref": "#/definitions/dto.Error"
-                                        }
-                                    }
-                                }
-                            ]
+                            "$ref": "#/definitions/dto.ResponseError"
                         }
                     },
                     "403": {
                         "description": "Forbidden – insufficient permissions",
                         "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/dto.ErrorResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "$ref": "#/definitions/dto.Error"
-                                        }
-                                    }
-                                }
-                            ]
+                            "$ref": "#/definitions/dto.ResponseError"
                         }
                     },
                     "500": {
                         "description": "Internal server error",
                         "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/dto.ErrorResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "$ref": "#/definitions/dto.Error"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "502": {
-                        "description": "Bad gateway",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/dto.ErrorResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "$ref": "#/definitions/dto.Error"
-                                        }
-                                    }
-                                }
-                            ]
+                            "$ref": "#/definitions/dto.ResponseError"
                         }
                     },
                     "503": {
                         "description": "LLM service unavailable",
                         "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/dto.ErrorResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "$ref": "#/definitions/dto.Error"
-                                        }
-                                    }
-                                }
-                            ]
+                            "$ref": "#/definitions/dto.ResponseError"
                         }
                     },
                     "504": {
                         "description": "Gateway timeout",
                         "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/dto.ErrorResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "$ref": "#/definitions/dto.Error"
-                                        }
-                                    }
-                                }
-                            ]
+                            "$ref": "#/definitions/dto.ResponseError"
                         }
                     }
                 }
@@ -214,69 +309,27 @@ const docTemplate = `{
         },
         "/health": {
             "get": {
-                "description": "Checks availability of API LLM",
+                "description": "Checks availability of API Gateway",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "health"
                 ],
-                "summary": "Check API LLM health",
+                "summary": "Check API Gateway health",
                 "responses": {
                     "200": {
                         "description": "API status ok",
                         "schema": {
-                            "$ref": "#/definitions/dto.Health"
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/dto.ErrorResponse"
+                                    "$ref": "#/definitions/dto.ResponseData"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
-                                        "error": {
-                                            "$ref": "#/definitions/dto.Error"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "503": {
-                        "description": "LLM service unavailable",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/dto.ErrorResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "$ref": "#/definitions/dto.Error"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "504": {
-                        "description": "Gateway timeout",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/dto.ErrorResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "error": {
-                                            "$ref": "#/definitions/dto.Error"
+                                        "data": {
+                                            "$ref": "#/definitions/dto.Health"
                                         }
                                     }
                                 }
@@ -296,35 +349,50 @@ const docTemplate = `{
                 }
             }
         },
-        "dto.DataResponse": {
-            "type": "object",
-            "properties": {
-                "data": {}
-            }
-        },
-        "dto.Error": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "type": "string"
-                },
-                "message": {
-                    "type": "string"
-                }
-            }
-        },
-        "dto.ErrorResponse": {
-            "type": "object",
-            "properties": {
-                "error": {
-                    "$ref": "#/definitions/dto.Error"
-                }
-            }
-        },
         "dto.Health": {
             "type": "object",
             "properties": {
                 "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "dto.Info": {
+            "type": "object",
+            "properties": {
+                "api_docs_url": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "running": {
+                    "type": "string"
+                },
+                "service": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "string"
+                }
+            }
+        },
+        "dto.OAuth2Token": {
+            "type": "object",
+            "properties": {
+                "access_token": {
+                    "type": "string"
+                },
+                "expires_in": {
+                    "type": "integer"
+                },
+                "expiry": {
+                    "type": "string"
+                },
+                "refresh_token": {
+                    "type": "string"
+                },
+                "token_type": {
                     "type": "string"
                 }
             }
@@ -339,10 +407,43 @@ const docTemplate = `{
                     "type": "string"
                 }
             }
+        },
+        "dto.RefreshToken": {
+            "type": "object",
+            "properties": {
+                "refresh_token": {
+                    "type": "string"
+                }
+            }
+        },
+        "dto.ResponseData": {
+            "type": "object",
+            "properties": {
+                "data": {}
+            }
+        },
+        "dto.ResponseError": {
+            "type": "object",
+            "properties": {
+                "error": {
+                    "$ref": "#/definitions/internal_dto.Error"
+                }
+            }
+        },
+        "internal_dto.Error": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                }
+            }
         }
     },
     "securityDefinitions": {
-        "ApiKeyAuth": {
+        "BearerAuth": {
             "type": "apiKey",
             "name": "Authorization",
             "in": "header"
@@ -353,11 +454,11 @@ const docTemplate = `{
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
 	Version:          "1.0",
-	Host:             "localhost:3500",
+	Host:             "localhost:8080",
 	BasePath:         "/",
 	Schemes:          []string{"http"},
 	Title:            "Lumina Platform API",
-	Description:      "API service for interacting with LLM.\nProvides health check and request execution endpoints.",
+	Description:      "API service for interacting with LLM.\nProvides access for question-answering with the LLM.",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",
