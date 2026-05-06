@@ -1,0 +1,15 @@
+.env
+config.yaml
+casbin.conf
+casbin-policy.csv
+
+bin64
+bin
+vendor
+local-deps
+logs
+cert
+openssl.cnf
+
+.git/
+.vscode/

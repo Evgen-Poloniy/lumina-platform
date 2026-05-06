@@ -1,0 +1,65 @@
+# Http server config
+http_server:
+  read_timeout: 4s
+  write_timeout: 10s
+  max_header_bytes: 1048576 # 1 MB
+  time_for_graceful_shutdown: 10s # seconds
+  cert_file: cert/cert.pem
+  key_file: cert/key.pem
+  is_used_https: true
+
+# Logger config
+logger:
+  level: warn  # trace, debug, info, warn, error, panic, fatal
+  format: json # text, json
+  output: stdout
+  files:
+    - filepath
+
+# API information
+info:
+  service: Lumina platform
+  version: 1.0.0
+  description: It is the service for interact with LLM
+  api_docs_path: /swagger/index.html
+
+# CORS policy
+cors:
+  allowed_origin: http://localhost:8080
+  allow_credentials: true
+  allowed_headers:
+    - Content-Type
+    - Content-Length
+    - Authorization
+    - X-API-Key
+    - Accept
+    - Origin
+    - User-Agent
+  allowed_methods:
+    - GET
+    - POST
+  max_age: 24h
+
+# Trusted proxies
+trusted_proxies:
+  - 127.0.0.1
+  - ::1
+
+# Authentication
+auth:
+  idp_base_url: http://localhost:4000
+  realm: lumina-llm
+  protocol: openid-connect
+  client_id: lumina-platform
+  redirect_url: http://localhost:8080/api/v1/auth/callback
+
+# Authorization
+authz:
+  config_path: config/casbin.conf
+  policy_path: config/casbin-policy.csv
+
+# Cache
+cache:
+  dial_timeout: 1s
+  read_timeout: 1s
+  write_timeout: 1s

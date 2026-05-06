@@ -1,0 +1,285 @@
+basePath: /
+definitions:
+  dto.Answer:
+    properties:
+      answer:
+        type: string
+    type: object
+  dto.Health:
+    properties:
+      status:
+        type: string
+    type: object
+  dto.Info:
+    properties:
+      api_docs_url:
+        type: string
+      description:
+        type: string
+      running:
+        type: string
+      service:
+        type: string
+      version:
+        type: string
+    type: object
+  dto.OAuth2Token:
+    properties:
+      access_token:
+        type: string
+      expires_in:
+        type: integer
+      expiry:
+        type: string
+      refresh_token:
+        type: string
+      token_type:
+        type: string
+    type: object
+  dto.Question:
+    properties:
+      question:
+        type: string
+    required:
+    - question
+    type: object
+  dto.RefreshToken:
+    properties:
+      refresh_token:
+        type: string
+    type: object
+  dto.ResponseData:
+    properties:
+      data: {}
+    type: object
+  dto.ResponseError:
+    properties:
+      error:
+        $ref: '#/definitions/internal_dto.Error'
+    type: object
+  internal_dto.Error:
+    properties:
+      code:
+        type: string
+      message:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: |-
+    API service for interacting with LLM.
+    Provides access for question-answering with the LLM.
+  title: Lumina Platform API
+  version: "1.0"
+paths:
+  /:
+    get:
+      description: Returns runtime metadata about the service (name, version, description,
+        docs path, status)
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Service information
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.ResponseData'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.Info'
+              type: object
+      summary: Service information
+      tags:
+      - info
+  /api/v1/auth/callback:
+    get:
+      consumes:
+      - application/json
+      description: Handles OAuth2 authorization callback from Identity Provider. Exchanges
+        authorization code for access token using PKCE verifier
+      parameters:
+      - description: Authorization code received from IdP redirect
+        in: query
+        name: code
+        required: true
+        type: string
+      - description: OAuth2 state parameter for CSRF protection
+        in: query
+        name: state
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Access token response
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.ResponseData'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.OAuth2Token'
+              type: object
+        "400":
+          description: Missing or invalid query parameters
+          schema:
+            $ref: '#/definitions/dto.ResponseError'
+        "500":
+          description: Internal server error (cache miss, token exchange failure)
+          schema:
+            $ref: '#/definitions/dto.ResponseError'
+      summary: OAuth2 callback
+      tags:
+      - auth
+  /api/v1/auth/login:
+    get:
+      consumes:
+      - application/json
+      description: Initiates OAuth2 authorization flow (PKCE). Generates state + code
+        verifier and redirects user to Identity Provider login page
+      produces:
+      - application/json
+      responses:
+        "302":
+          description: Redirect to Identity Provider login page
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/dto.ResponseError'
+      summary: OAuth2 login redirect
+      tags:
+      - auth
+  /api/v1/auth/logout:
+    get:
+      consumes:
+      - application/json
+      description: Redirects user to Identity Provider logout endpoint to terminate
+        session
+      produces:
+      - application/json
+      responses:
+        "302":
+          description: Redirect to Identity Provider logout page
+      summary: Logout user
+      tags:
+      - auth
+  /api/v1/auth/token:
+    post:
+      consumes:
+      - application/json
+      description: Exchanges refresh token for a new access token
+      parameters:
+      - description: Refresh token payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RefreshToken'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: New access token response
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.ResponseData'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.OAuth2Token'
+              type: object
+        "400":
+          description: Invalid request body or missing refresh token
+          schema:
+            $ref: '#/definitions/dto.ResponseError'
+        "401":
+          description: Invalid or expired refresh token
+          schema:
+            $ref: '#/definitions/dto.ResponseError'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/dto.ResponseError'
+      summary: Refresh access token
+      tags:
+      - auth
+  /api/v1/chat:
+    post:
+      consumes:
+      - application/json
+      description: Sends user prompt to LLM service and returns generated response
+        when ready
+      parameters:
+      - description: LLM request payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.Question'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Generated answer
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.ResponseData'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.Answer'
+              type: object
+        "400":
+          description: Invalid request body
+          schema:
+            $ref: '#/definitions/dto.ResponseError'
+        "401":
+          description: Unauthorized – missing or invalid access token
+          schema:
+            $ref: '#/definitions/dto.ResponseError'
+        "403":
+          description: Forbidden – insufficient permissions
+          schema:
+            $ref: '#/definitions/dto.ResponseError'
+        "500":
+          description: Internal server error
+          schema:
+            $ref: '#/definitions/dto.ResponseError'
+        "503":
+          description: LLM service unavailable
+          schema:
+            $ref: '#/definitions/dto.ResponseError'
+        "504":
+          description: Gateway timeout
+          schema:
+            $ref: '#/definitions/dto.ResponseError'
+      security:
+      - BearerAuth: []
+      summary: Send request to LLM and get answer
+      tags:
+      - llm
+  /health:
+    get:
+      description: Checks availability of API Gateway
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: API status ok
+          schema:
+            allOf:
+            - $ref: '#/definitions/dto.ResponseData'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.Health'
+              type: object
+      summary: Check API Gateway health
+      tags:
+      - health
+schemes:
+- http
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
